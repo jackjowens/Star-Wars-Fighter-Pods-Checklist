@@ -1,422 +1,928 @@
-// Set format: id | title | line | year | note, then one row per item: number|name|detail|type (type defaults to figure)
-const RAW = `
-@fp1|Fighter Pods Series 1|Fighter Pods|2012|
-1-1|Sandtrooper|gun up
-1-2|Han Solo|in carbonite
-1-3|Jango Fett|2 pistols down
-1-4|Sandtrooper|big rifle
-1-5|Bossk
-1-6|Snowtrooper|gun down
-1-7|Luke Skywalker|Jedi Knight
-1-8|Padmé Amidala|arena
-1-9|Jek Porkins
-1-10|Darth Vader|unmasked
-1-11|Jabba the Hutt
-1-12|Boba Fett|wrist
-1-13|Clone Trooper|Episode III, gun down
-1-14|Clone Pilot|pistols
-1-15|Snowtrooper|gun up
-1-16|Emperor Palpatine|Force hands
-1-17|R2-D2|standing straight, 2 legs
-1-18|Kit Fisto
-1-19|Lando Calrissian|Bespin
-1-20|Clone Commander Cody|pointing gun
-1-21|Imperial Guard|hands on staff
-1-22|Stormtrooper|kneeling
-1-23|Aayla Secura|saber down
-1-24|Clone Trooper|pointing gun
-1-25|Snowtrooper|big rifle
-1-26|Chewbacca|running
-1-27|Obi-Wan Kenobi|Episode I, saber up
-1-28|TIE Pilot|fist
-1-29|Jango Fett|pointing gun
-1-30|R2-D2|tilted
-1-31|Darth Vader|Force wave; blind pack exclusive
-1-32|Boba Fett|gun down; blind pack exclusive
-1-33|Clone Trooper|blaster; blind pack exclusive
-1-34|Yoda|Force gesture; blind pack exclusive
-1-35|Chewbacca|wrench; blind pack exclusive
-1-36|Stormtrooper|blind pack exclusive
-1-37|Chewbacca|crossbow; Millennium Falcon 8-pack
-1-38|C-3PO|hand out; Millennium Falcon 8-pack
-1-39|Darth Maul|double saber; Sith Infiltrator 8-pack
-1-40|Qui-Gon Jinn|Force wave; Sith Infiltrator 8-pack
-1-41|Anakin Skywalker|Clone Wars; Jedi Starfighter 12-pack
-1-42|Captain Rex|pistols; Jedi Starfighter 12-pack
-1-43|Luke Skywalker|Stormtrooper disguise; Millennium Falcon 12-pack
-1-44|Han Solo|Stormtrooper disguise; Millennium Falcon 12-pack
-1-45|Darth Vader|saber swing; Hoth 16-pack
-1-46|Snowtrooper|pointing gun; Hoth 16-pack
-1-47|Han Solo|Hoth; Hoth 16-pack
-1-48|Yoda|hands on cane; Hoth 16-pack
-|AT-AT|Hoth 16-pack|vehicle
-|Snowspeeder|Hoth 16-pack|vehicle
-|Jedi Starfighter (yellow)|Jedi Starfighter 12-pack|vehicle
-|Millennium Falcon (small)|8-pack|vehicle
-|Millennium Falcon (large)|12-pack|vehicle
-|Sith Infiltrator|8-pack|vehicle
-@fp2|Fighter Pods Series 2|Fighter Pods|2012|The official checklist swaps the names of 2-22 and 2-29, according to Galactic Hunter. The names here follow the official checklist.
-2-1|Darth Vader|hologram, right hand raised
-2-2|Yoda|hologram
-2-3|Aayla Secura|hologram
-2-4|Darth Maul|hologram
-2-5|Emperor Palpatine|hologram
-2-6|Kit Fisto|hologram
-2-7|Qui-Gon Jinn|hologram
-2-8|Jar Jar Binks
-2-9|General Grievous
-2-10|Probe Droid
-2-11|Cad Bane|silver gun
-2-11b|Cad Bane|black gun variant
-2-12|AT-AT Pilot
-2-13|ARF Trooper|white
-2-14|Commander Neyo
-2-15|Yoda|lightsaber
-2-16|Luke Skywalker|white farmboy outfit
-2-17|Han Solo|Bespin outfit
-2-18|Shadow Guard
-2-19|Sandtrooper Commander|white pauldron
-2-20|R4-P17
-2-21|TC-14
-2-22|Coruscant Guard|may really be Clone Commander Fil
-2-23|Clone Trooper Commander|yellow stripes
-2-24|Clone Pilot Goji
-2-25|Clone Trooper Denal
-2-26|Shadowtrooper
-2-27|Boba Fett|white concept figure
-2-28|Shock Trooper
-2-29|Clone Commander Fil|may really be Coruscant Guard
-2-30|Count Dooku|blind pack exclusive
-2-31|Clone Trooper|helmet off; blind pack exclusive
-2-32|Mace Windu|blind pack exclusive
-2-33|Tusken Raider|blind pack exclusive
-2-34|Obi-Wan Kenobi|Episode III; blind pack exclusive
-2-35|MagnaGuard|grey body, cream cloak; blind pack exclusive
-2-36|Darth Vader|left hand waving; Imperial Shuttle 8-pack
-2-37|Grand Moff Tarkin|Imperial Shuttle 8-pack
-2-38|Luke Skywalker|X-Wing pilot; X-Wing 8-pack
-2-39|Princess Leia|X-Wing 8-pack
-2-40|Cad Bane|Denal disguise; Speeder Bike 12-pack
-2-41|Clone Trooper|long rifle; Speeder Bike 12-pack
-2-42|Clone Pilot|blue details; Republic Dropship 12-pack
-2-43|Clone Pilot|blue details, second pose; Republic Dropship 12-pack
-|BARC Speeder Bike|Speeder Bike 12-pack|vehicle
-|Pirate Speeder Bike|Speeder Bike 12-pack|vehicle
-|Imperial Shuttle|8-pack|vehicle
-|Republic Attack Dropship|12-pack|vehicle
-|X-Wing Fighter (small)|8-pack|vehicle
-@fp3|Fighter Pods Series 3: Rampage|Fighter Pods|2012|Sources number 3-31, 3-32 and 3-34 to 3-39 in different orders. The figures are the same in both.
-3-1|Luke Skywalker|Jedi, hologram
-3-2|Mace Windu|hologram
-3-3|Count Dooku|hologram
-3-4|Cad Bane|hologram
-3-5|Obi-Wan Kenobi|hologram
-3-6|Jabba the Hutt|hologram
-3-7|Darth Vader|hologram, left hand raised
-3-8|Yoda|hologram, lightsaber
-3-9|Clone Commander Cody|hologram
-3-10|Anakin Skywalker|hologram
-3-11|Princess Leia|hologram
-3-12|Grand Moff Tarkin|hologram
-3-13|Captain Rex|hologram
-3-14|Ahsoka Tano
-3-15|Biggs Darklighter
-3-16|Aurra Sing
-3-17|Han Solo|skiff escape
-3-18|General Veers
-3-19|Princess Leia|Boushh disguise
-3-20|Darth Maul|cybernetic legs
-3-21|Savage Opress
-3-22|K-3PO
-3-23|MagnaGuard|cream robot, cream cloak
-3-24|Kamino ARF Trooper
-3-25|R3-S6
-3-26|R7-D4
-3-27|Clone Commander Gree
-3-28|Clone Trooper Sergeant|bright green
-3-29|Super Battle Droid|blind pack exclusive
-3-30|Luke Skywalker|Endor; blind pack exclusive
-3-31|Scout Trooper|blind pack exclusive
-3-32|Wicket W. Warrick|blind pack exclusive
-3-33|Jawa|blind pack exclusive
-3-34|Darth Maul|Naboo Starfighter 8-pack
-3-35|Anakin Skywalker|Naboo Starfighter 8-pack
-3-36|TIE Pilot|X-Wing vs. TIE Fighter pack
-3-37|Luke Skywalker|X-Wing vs. TIE Fighter pack
-3-38|TIE Pilot|second pose; X-Wing vs. TIE Fighter pack
-3-39|Wedge Antilles|X-Wing vs. TIE Fighter pack
-|Naboo Starfighter|8-pack|vehicle
-|TIE Fighter|X-Wing vs. TIE Fighter pack|vehicle
-|X-Wing Fighter (large)|X-Wing vs. TIE Fighter pack|vehicle
-@fp4|Fighter Pods Series 4: Rampage|Fighter Pods|2013|
-|Obi-Wan Kenobi|hologram
-|Stormtrooper|hologram
-|Darth Vader|hologram
-|Yoda|hologram
-|Boba Fett|hologram
-|Sandtrooper|hologram
-|Chewbacca|hologram
-|Captain Rex|hologram
-|Clone Trooper|hologram
-|Lando Calrissian|hologram
-|Han Solo|Hoth
-|Saesee Tiin
-|Ki-Adi-Mundi
-|Darth Maul|cybernetic legs
-|Captain Typho
-|Zam Wesell
-|R5-D4
-|Asajj Ventress
-|Greedo
-|ARC Trooper Captain
-|Yoda
-|R7-A7
-|Galactic Marine Clone Trooper
-|Carnor Jax
-|Luke Skywalker
-|Han Solo|in carbonite
-|R-3PO
-|Han Solo|Stormtrooper disguise
-|Luke Skywalker|Stormtrooper disguise
-|R6-H5
-|Jango Fett|blind bag exclusive
-|Plo Koon|blind bag exclusive
-|Clone Flametrooper|blind bag exclusive
-|Republic Commando|blind bag exclusive
-|Clone Gunner|Battle on Geonosis pack
-|Yoda|Battle on Geonosis pack
-|Anakin Skywalker|Geonosis Arena Battle pack
-|Padmé Amidala|Geonosis Arena Battle pack
-|Obi-Wan Kenobi|Slave I pack
-|Jango Fett|Slave I pack
-|Obi-Wan Kenobi|Geonosian Starfighter pack
-|Geonosian|Geonosian Starfighter pack
-|Destroyer Droid|Hailfire Droid launcher
-|Super Battle Droid|Hailfire Droid launcher
-|Mace Windu|Republic Gunship launcher
-|Kit Fisto|Republic Gunship launcher
-|Slave I|Class III 8-pack|vehicle
-|Geonosian Starfighter|Class III 8-pack|vehicle
-|Hailfire Droid|rapid-fire launcher|vehicle
-|Republic Gunship|rapid-fire launcher|vehicle
-@tins|Fighter Pods Target Tins|Fighter Pods|2012-2013|Incomplete: each tin holds 18 figures, but I could only confirm the ones listed here. Use Add item for the rest.
-|Ziro the Hutt|Darth Maul tin
-|Darth Maul|metallic; Darth Maul tin
-|Yoda|Yoda tin
-|Darth Sidious|Yoda tin
-@pods|Pods and Launchers|Fighter Pods|2012-2013|Grouped by the packs they came in. Individual pod colours are not fully documented, so add yours with Add item.
-|Clear Fighter Pod|blind packs, 4-packs and larger|pod
-|Coloured vehicle Pod: Millennium Falcon|Series 1 8-pack|pod
-|Coloured vehicle Pod: Sith Infiltrator|Series 1 8-pack|pod
-|Coloured Pods: Jedi Starfighter|Series 1 12-pack|pod
-|Coloured Pods: Millennium Falcon|Series 1 12-pack|pod
-|Coloured Pods: Hoth|Series 1 16-pack|pod
-|Darth Maul tin Pods|black and red|pod
-|Yoda tin Pods|set of 4|pod
-|Spinfire Launcher|Series 3 and 4|pod
-|Turbo Launcher|Series 4 Class III|pod
-@fpp|Fighter Pods Sealed Products|Fighter Pods|2012-2013|
-|Mystery Bag, Series 1|2 figures, 1 Pod|product
-|Mystery Bag, Series 2|2 figures, 1 Pod|product
-|Mystery Bag, Series 3|2 figures|product
-|Mystery Bag, Series 4|2 figures, 1 Pod|product
-|Figure 4-Pack, Series 1|4 figures, 2 Pods|product
-|Figure 4-Pack, Series 2||product
-|Figure 4-Pack, Series 3||product
-|Class I 4-Pack, Series 4|4 figures, 1 Pod, Spinfire launcher|product
-|Millennium Falcon 8-Pack|Series 1|product
-|Sith Infiltrator 8-Pack|Series 1|product
-|Jedi Starfighter 12-Pack|Series 1|product
-|Millennium Falcon 12-Pack|Series 1|product
-|AT-AT and Snowspeeder Hoth 16-Pack|Series 1|product
-|Super Battle Set 30-Pack|Series 1, Costco; 2 Snowspeeders|product
-|AMC Theatres giveaway|Series 1, random figure|product
-|Imperial Shuttle 8-Pack|Series 2|product
-|X-Wing Fighter 8-Pack|Series 2|product
-|BARC and Pirate Speeder Bike 12-Pack|Series 2|product
-|Republic Attack Dropship 12-Pack|Series 2|product
-|Naboo Starfighter 8-Pack|Series 3|product
-|X-Wing vs. TIE Fighter 16-Pack|Series 3|product
-|Battle on Geonosis Class II 7-Pack|Series 4|product
-|Geonosis Arena Battle Class II 7-Pack|Series 4|product
-|Slave I Class III 8-Pack|Series 4|product
-|Geonosian Starfighter Class III 8-Pack|Series 4|product
-|Hailfire Droid Launcher|Series 4|product
-|Republic Gunship Launcher|Series 4|product
-|Special Edition Darth Maul Tin|Target, 2012; 18 figures|product
-|Special Edition Yoda Tin|Target, 2013; 18 figures|product
-@mf1|Micro Force Series 1|Micro Force|2018|
-|Ahsoka Tano
-|Boba Fett
-|C-3PO
-|Chewbacca
-|Darth Vader
-|Han Solo
-|Luke Skywalker
-|Princess Leia
-|R2-D2
-|Stormtrooper
-|Wicket
-|Yoda
-@mf2|Micro Force Series 2|Micro Force|2018|
-|BB-8
-|Captain Phasma
-|Darth Maul
-|Death Trooper
-|Finn
-|Jyn Erso
-|Kylo Ren
-|Obi-Wan Kenobi
-|Rey
-|The Emperor
-|TIE Fighter Pilot
-|Yoda
-@mf3|Micro Force Series 3|Micro Force|2018|
-|Baze Malbus
-|BB-9E
-|Chirrut Îmwe
-|Clone Commander Cody
-|General Leia Organa
-|Jawa
-|Kit Fisto
-|Luke Skywalker|Jedi exile
-|Poe Dameron
-|Resistance Tech Rose
-|Sandtrooper
-|Supreme Leader Snoke|hologram
-@mf4|Micro Force Series 4|Micro Force|2018|
-|Captain Cassian Andor
-|Chewbacca|Vandor-1
-|Clone Trooper
-|Darth Vader
-|Han Solo
-|K-2SO
-|Lando Calrissian
-|Luke Skywalker
-|Mace Windu
-|Moloch
-|Qi'ra|Vandor-1
-|Stormtrooper|Mimban
-@mf5|Micro Force Series 5|Micro Force|2018|
-|BB-8
-|Captain Phasma
-|Captain Rex
-|Elite Praetorian Guard
-|Enfys Nest
-|Han Solo
-|Kylo Ren
-|MagnaGuard
-|Maz Kanata
-|R2-D2
-|Shoretrooper
-|Super Battle Droid
-@mfv|Micro Force Vehicles|Micro Force|2018|
-|AT-AT||vehicle
-|AT-AT Commander|with AT-AT
-|Rey's Speeder|Jakku|vehicle
-|Rey|Jakku; with Rey's Speeder
-|Snowspeeder||vehicle
-|Luke Skywalker|with Snowspeeder
-|Millennium Falcon|vs. TIE Fighter set|vehicle
-|TIE Fighter|vs. Millennium Falcon set|vehicle
-|Han Solo|Falcon vs. TIE Fighter set
-|TIE Fighter Pilot|Falcon vs. TIE Fighter set
-|TIE Silencer|vs. X-Wing set|vehicle
-|X-Wing Fighter|vs. TIE Silencer set|vehicle
-|Kylo Ren|TIE Silencer vs. X-Wing set
-|Poe Dameron|TIE Silencer vs. X-Wing set
-@wow1|Micro Force WOW! Series 1|Micro Force|2018|
-|BB-8|blue hologram
-|Boba Fett|blue hologram
-|Bucket (R1-J5)
-|Captain Phasma
-|Darth Maul|red hologram
-|Darth Vader
-|K-2SO
-|Kragan Gorr
-|Kylo Ren
-|Luke Skywalker
-|Luke Skywalker|Jedi exile
-|MagnaGuard
-|Princess Leia|blue hologram
-|Rey|Jedi training
-|Stormtrooper
-|Yoda|green hologram
-@ac18|Micro Force Advent Calendar 2018|Micro Force|2018|
-|Yoda|green hologram
-|Maz Kanata|blue hologram
-|Obi-Wan Kenobi|blue hologram
-|R2-D2|blue hologram
-|Luke Skywalker|green hologram
-|Emperor Palpatine|red hologram
-|Chewbacca|Vandor-1, Santa hat
-|Porg|Santa hat
-|Sandtrooper|Santa hat
-|Darth Vader|snowy boots
-|C-3PO|Santa hat
-|Finn|FN-2187
-|Boba Fett|prototype armour
-|Clone Commander Cody
-|Sabine Wren
-|R2-A6
-|Lando Calrissian
-|Princess Leia Organa
-|Wicket W. Warrick
-|Rey
-|Han Solo|Hoth
-|BB-8
-|Supreme Leader Snoke
-|Kylo Ren
-@ac25|Micro Force Advent Calendar 2025|Micro Force|2025|
-|BB-8
-|Boba Fett
-|C-3PO
-|Chewbacca
-|Darth Vader
-|Finn
-|Princess Leia
-|Grogu
-|Han Solo|Hoth, hologram
-|Kylo Ren
-|Obi-Wan Kenobi
-|R2-D2
-|Rey
-|Sandtrooper
-|Snowtrooper
-|The Mandalorian
-|Wedge Antilles
-|Yoda
-|Wampa|creature
-|AT-AT||vehicle
-|Snowspeeder||vehicle
-|Millennium Falcon||vehicle
-|Mandalorian N-1 Fighter||vehicle
-|1.4 FD P-Tower Defense Cannon||vehicle
-@mfp|Micro Force Sealed Products|Micro Force|2018-2026|Figure lists for WOW! Series 2 and the 2019 and 2026 calendars could not be confirmed, so only the products are listed. Use Add item for their figures.
-|Blind Bag, Series 1|2 figures|product
-|Blind Bag, Series 2|2 figures|product
-|Blind Bag, Series 3|2 figures|product
-|Blind Bag, Series 4|2 figures|product
-|Blind Bag, Series 5|2 figures|product
-|AT-AT with AT-AT Commander||product
-|Rey's Speeder with Rey||product
-|Snowspeeder with Luke Skywalker||product
-|Millennium Falcon vs. TIE Fighter||product
-|TIE Silencer vs. X-Wing Fighter||product
-|WOW! Series 1 lightsaber|4 figures, sticker sheet|product
-|WOW! Series 2 lightsaber|4 figures, sticker sheet|product
-|Advent Calendar 2018|24 figures, 7 stickers|product
-|Advent Calendar 2019|24 figures, 7 stickers|product
-|Advent Calendar 2025|18 figures, 6 vehicles and creatures|product
-|Advent Calendar 2026||product
-`;
-const SETS = []; const ITEMS = [];
-for (const l of RAW.trim().split('\n')) {
-  if (l[0] === '@') { const [id,title,line,year,note] = l.slice(1).split('|'); SETS.push({id,title,line,year,note}); continue; }
-  const s = SETS[SETS.length-1], [num,name,detail,type] = l.split('|');
-  const base = s.id+':'+(num || (name+' '+(detail||'')).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-'));
-  ITEMS.push({id:base,set:s.id,num:num||'',name,detail:detail||'',type:type||'figure'});
-}
-
-// Series 4 is listed in official number order (4-1 to 4-46)
-ITEMS.filter(i=>i.set==='fp4'&&i.type==='figure').forEach((i,n)=>i.num='4-'+(n+1));
+// Generated by tools/build_catalogue.pl. Item ids are permanent: saved collections refer to them.
+const SETS=[
+{id:"fp1",title:"Fighter Pods Series 1",short:"Series 1",line:"Fighter Pods",year:"2012"},
+{id:"fp2",title:"Fighter Pods Series 2",short:"Series 2",line:"Fighter Pods",year:"2012"},
+{id:"fp3",title:"Fighter Pods Series 3: Rampage",short:"Series 3: Rampage",line:"Fighter Pods",year:"2012",note:"Sources number 3-31, 3-32 and 3-34 to 3-39 in different orders. The figures are the same in both."},
+{id:"fp4",title:"Fighter Pods Series 4: Rampage",short:"Series 4: Rampage",line:"Fighter Pods",year:"2013"},
+{id:"tins",title:"Fighter Pods Target Tins",short:"Target Tins",line:"Fighter Pods",year:"2012-2013",note:"Each tin holds 18 pieces including repeats. These are the different figures confirmed so far."},
+{id:"pods",title:"Pods and Launchers",short:"Pods and Launchers",line:"Fighter Pods",year:"2012-2013",note:"Grouped by the packs they came in. Pod colours are not fully documented, so add any extra ones you have."},
+{id:"fpp",title:"Fighter Pods Sealed Products",short:"Sealed Products",line:"Fighter Pods",year:"2012-2013"},
+{id:"mf1",title:"Micro Force Series 1",short:"Series 1",line:"Micro Force",year:"2018"},
+{id:"mf2",title:"Micro Force Series 2",short:"Series 2",line:"Micro Force",year:"2018"},
+{id:"mf3",title:"Micro Force Series 3",short:"Series 3",line:"Micro Force",year:"2018"},
+{id:"mf4",title:"Micro Force Series 4",short:"Series 4",line:"Micro Force",year:"2018"},
+{id:"mf5",title:"Micro Force Series 5",short:"Series 5",line:"Micro Force",year:"2018"},
+{id:"mf6",title:"Micro Force Series 6",short:"Series 6",line:"Micro Force",year:"2018"},
+{id:"mfv",title:"Micro Force Vehicles",short:"Vehicles",line:"Micro Force",year:"2018"},
+{id:"wow1",title:"Micro Force WOW! Series 1",short:"WOW! Series 1",line:"Micro Force",year:"2019"},
+{id:"wow2",title:"Micro Force WOW! Series 2",short:"WOW! Series 2",line:"Micro Force",year:"2019"},
+{id:"wow3",title:"Micro Force WOW! Series 3",short:"WOW! Series 3",line:"Micro Force",note:"The release year is not confirmed."},
+{id:"wow4",title:"Micro Force WOW! Series 4",short:"WOW! Series 4",line:"Micro Force",year:"2020"},
+{id:"ac18",title:"Micro Force Advent Calendar 2018",short:"Advent Calendar 2018",line:"Micro Force",year:"2018"},
+{id:"ac19",title:"Micro Force Advent Calendar 2019",short:"Advent Calendar 2019",line:"Micro Force",year:"2019"},
+{id:"ac25",title:"Micro Force Advent Calendar 2025",short:"Advent Calendar 2025",line:"Micro Force",year:"2025"},
+{id:"mfp",title:"Micro Force Sealed Products",short:"Sealed Products",line:"Micro Force",year:"2018-2026"}];
+const ITEMS=[
+{id:"fp1:1-1",set:"fp1",num:"1-1",name:"Sandtrooper",detail:"gun up",type:"figure",p:"hb-e017200641"},
+{id:"fp1:1-2",set:"fp1",num:"1-2",name:"Han Solo",detail:"in carbonite",type:"figure",p:"hb-48d4e38d89"},
+{id:"fp1:1-3",set:"fp1",num:"1-3",name:"Jango Fett",detail:"2 pistols down",type:"figure",p:"hb-cb56af0345"},
+{id:"fp1:1-4",set:"fp1",num:"1-4",name:"Sandtrooper",detail:"big rifle",type:"figure",p:"hb-90b74625a0"},
+{id:"fp1:1-5",set:"fp1",num:"1-5",name:"Bossk",type:"figure",p:"hb-67950bfbd6",pn:"The top of the head is cut off in the source photo."},
+{id:"fp1:1-6",set:"fp1",num:"1-6",name:"Snowtrooper",detail:"gun down",type:"figure",p:"hb-ed3382937a"},
+{id:"fp1:1-7",set:"fp1",num:"1-7",name:"Luke Skywalker",detail:"Jedi Knight",type:"figure",p:"hb-dd1a99e552"},
+{id:"fp1:1-8",set:"fp1",num:"1-8",name:"Padmé Amidala",detail:"arena",type:"figure",p:"hb-29c16c5a4d"},
+{id:"fp1:1-9",set:"fp1",num:"1-9",name:"Jek Porkins",type:"figure",p:"hb-5b6a004140"},
+{id:"fp1:1-10",set:"fp1",num:"1-10",name:"Darth Vader",detail:"unmasked",type:"figure",p:"hb-88d92c53ef"},
+{id:"fp1:1-11",set:"fp1",num:"1-11",name:"Jabba the Hutt",type:"figure",p:"hb-75245ba257"},
+{id:"fp1:1-12",set:"fp1",num:"1-12",name:"Boba Fett",detail:"wrist",type:"figure",p:"hb-21156263a0"},
+{id:"fp1:1-13",set:"fp1",num:"1-13",name:"Clone Trooper",detail:"Episode III, gun down",type:"figure",p:"hb-29fadfa7c2",pn:"The photo shows the Darth Maul tin release, which a collector checklist lists as the same figure."},
+{id:"fp1:1-14",set:"fp1",num:"1-14",name:"Clone Pilot",detail:"pistols",type:"figure",p:"hb-aa907a5f18"},
+{id:"fp1:1-15",set:"fp1",num:"1-15",name:"Snowtrooper",detail:"gun up",type:"figure",p:"x-snow115",pn:"Cropped from a product photo."},
+{id:"fp1:1-16",set:"fp1",num:"1-16",name:"Emperor Palpatine",detail:"Force hands",type:"figure",p:"hb-dd8621d208"},
+{id:"fp1:1-17",set:"fp1",num:"1-17",name:"R2-D2",detail:"standing straight, 2 legs",type:"figure",p:"hb-8c9a9111e9"},
+{id:"fp1:1-18",set:"fp1",num:"1-18",name:"Kit Fisto",type:"figure",p:"hb-a8b185ace5"},
+{id:"fp1:1-19",set:"fp1",num:"1-19",name:"Lando Calrissian",detail:"Bespin",type:"figure",p:"hb-f29a268e32"},
+{id:"fp1:1-20",set:"fp1",num:"1-20",name:"Clone Commander Cody",detail:"pointing gun",type:"figure",p:"hb-b3983c71c7"},
+{id:"fp1:1-21",set:"fp1",num:"1-21",name:"Imperial Guard",detail:"hands on staff",type:"figure",p:"hb-df03591800"},
+{id:"fp1:1-22",set:"fp1",num:"1-22",name:"Stormtrooper",detail:"kneeling",type:"figure",p:"hb-81cb8d0c69"},
+{id:"fp1:1-23",set:"fp1",num:"1-23",name:"Aayla Secura",detail:"saber down",type:"figure",p:"hb-d1af4800b2"},
+{id:"fp1:1-24",set:"fp1",num:"1-24",name:"Clone Trooper",detail:"pointing pistol",type:"figure",p:"hb-d37d62763a",pn:"HappyBeeps labels 1-24 and 1-33 the other way round. The numbered collector checklist and pack photos support this order."},
+{id:"fp1:1-25",set:"fp1",num:"1-25",name:"Snowtrooper",detail:"big rifle",type:"figure",p:"hb-1a930f0d45"},
+{id:"fp1:1-26",set:"fp1",num:"1-26",name:"Chewbacca",detail:"crouched, crossbow on shoulder",type:"figure",p:"x-chewie126",pn:"Cropped from a group photo. The number is matched by pose, because the other two Series 1 Chewbaccas are standing."},
+{id:"fp1:1-27",set:"fp1",num:"1-27",name:"Obi-Wan Kenobi",detail:"Episode I, saber up",type:"figure",p:"hb-276ea0961b"},
+{id:"fp1:1-28",set:"fp1",num:"1-28",name:"TIE Pilot",detail:"fist",type:"figure",p:"hb-d1c9c6f228"},
+{id:"fp1:1-29",set:"fp1",num:"1-29",name:"Jango Fett",detail:"pointing gun",type:"figure",p:"hb-33f362ca7b"},
+{id:"fp1:1-30",set:"fp1",num:"1-30",name:"R2-D2",detail:"tilted",type:"figure",p:"hb-6278dcb466"},
+{id:"fp1:1-31",set:"fp1",num:"1-31",name:"Darth Vader",detail:"Force wave; blind pack exclusive",type:"figure",p:"hb-3e9720d2d1"},
+{id:"fp1:1-32",set:"fp1",num:"1-32",name:"Boba Fett",detail:"gun down; blind pack exclusive",type:"figure",p:"hb-fd7e2b9675"},
+{id:"fp1:1-33",set:"fp1",num:"1-33",name:"Clone Trooper",detail:"rifle across body; blind pack exclusive",type:"figure",p:"hb-c94647169a",pn:"HappyBeeps labels 1-24 and 1-33 the other way round. The numbered collector checklist and pack photos support this order."},
+{id:"fp1:1-34",set:"fp1",num:"1-34",name:"Yoda",detail:"Force gesture; blind pack exclusive",type:"figure",p:"hb-3172175800"},
+{id:"fp1:1-35",set:"fp1",num:"1-35",name:"Chewbacca",detail:"wrench; blind pack exclusive",type:"figure",p:"hb-6aefe1e7bf"},
+{id:"fp1:1-36",set:"fp1",num:"1-36",name:"Stormtrooper",detail:"blind pack exclusive",type:"figure",p:"hb-f98415c0bb"},
+{id:"fp1:1-37",set:"fp1",num:"1-37",name:"Chewbacca",detail:"crossbow; Millennium Falcon 8-pack",type:"figure",p:"hb-e7180db5e9"},
+{id:"fp1:1-38",set:"fp1",num:"1-38",name:"C-3PO",detail:"hand out; Millennium Falcon 8-pack",type:"figure",p:"hb-0df7d0c212"},
+{id:"fp1:1-39",set:"fp1",num:"1-39",name:"Darth Maul",detail:"double saber; Sith Infiltrator 8-pack",type:"figure",p:"hb-309a1536de"},
+{id:"fp1:1-40",set:"fp1",num:"1-40",name:"Qui-Gon Jinn",detail:"Force wave; Sith Infiltrator 8-pack",type:"figure",p:"hb-05f3535493"},
+{id:"fp1:1-41",set:"fp1",num:"1-41",name:"Anakin Skywalker",detail:"Clone Wars; Jedi Starfighter 12-pack",type:"figure",p:"hb-8f44f30f6f"},
+{id:"fp1:1-42",set:"fp1",num:"1-42",name:"Captain Rex",detail:"pistols; Jedi Starfighter 12-pack",type:"figure",p:"hb-fd4933f6b0"},
+{id:"fp1:1-43",set:"fp1",num:"1-43",name:"Luke Skywalker",detail:"Stormtrooper disguise; Millennium Falcon 12-pack",type:"figure",p:"hb-96642dcd80"},
+{id:"fp1:1-44",set:"fp1",num:"1-44",name:"Han Solo",detail:"Stormtrooper disguise; Millennium Falcon 12-pack",type:"figure",p:"hb-076a714867"},
+{id:"fp1:1-45",set:"fp1",num:"1-45",name:"Darth Vader",detail:"saber swing; Hoth 16-pack",type:"figure",p:"hb-feb6ab98c3"},
+{id:"fp1:1-46",set:"fp1",num:"1-46",name:"Snowtrooper",detail:"pointing gun; Hoth 16-pack",type:"figure",p:"hb-e0f3f5b727"},
+{id:"fp1:1-47",set:"fp1",num:"1-47",name:"Han Solo",detail:"Hoth; Hoth 16-pack",type:"figure",p:"hb-6e0b102e48"},
+{id:"fp1:1-48",set:"fp1",num:"1-48",name:"Yoda",detail:"hands on cane; Hoth 16-pack",type:"figure",p:"hb-da89cdd83a"},
+{id:"fp1:at-at-hoth-16-pack",set:"fp1",name:"AT-AT",detail:"Hoth 16-pack",type:"vehicle",p:"hb-e8130d7185"},
+{id:"fp1:snowspeeder-hoth-16-pack",set:"fp1",name:"Snowspeeder",detail:"Hoth 16-pack",type:"vehicle",p:"hb-381be167df"},
+{id:"fp1:jedi-starfighter-yellow-jedi-starfighter-12-pack",set:"fp1",name:"Jedi Starfighter (yellow)",detail:"Jedi Starfighter 12-pack",type:"vehicle",p:"hb-c8ed75ee0a"},
+{id:"fp1:millennium-falcon-small-8-pack",set:"fp1",name:"Millennium Falcon (small)",detail:"8-pack",type:"vehicle",p:"hb-85f383e318"},
+{id:"fp1:millennium-falcon-large-12-pack",set:"fp1",name:"Millennium Falcon (large)",detail:"12-pack",type:"vehicle",p:"hb-47580a229b"},
+{id:"fp1:sith-infiltrator-8-pack",set:"fp1",name:"Sith Infiltrator",detail:"8-pack",type:"vehicle",p:"hb-418dce9279"},
+{id:"fp2:2-1",set:"fp2",num:"2-1",name:"Darth Vader",detail:"hologram, right hand raised",type:"figure",p:"hb-34a6b978a5"},
+{id:"fp2:2-2",set:"fp2",num:"2-2",name:"Yoda",detail:"hologram",type:"figure",p:"hb-268fcb8d16"},
+{id:"fp2:2-3",set:"fp2",num:"2-3",name:"Aayla Secura",detail:"hologram",type:"figure",p:"hb-1f78084afb"},
+{id:"fp2:2-4",set:"fp2",num:"2-4",name:"Darth Maul",detail:"hologram",type:"figure",p:"hb-60fdac32b0"},
+{id:"fp2:2-5",set:"fp2",num:"2-5",name:"Emperor Palpatine",detail:"hologram",type:"figure",p:"hb-e3cbc28863"},
+{id:"fp2:2-6",set:"fp2",num:"2-6",name:"Kit Fisto",detail:"hologram",type:"figure",p:"hb-c85454232b"},
+{id:"fp2:2-7",set:"fp2",num:"2-7",name:"Qui-Gon Jinn",detail:"hologram",type:"figure",p:"hb-6bed2cfd0a"},
+{id:"fp2:2-8",set:"fp2",num:"2-8",name:"Jar Jar Binks",type:"figure",p:"hb-87eed015cc"},
+{id:"fp2:2-9",set:"fp2",num:"2-9",name:"General Grievous",type:"figure",p:"hb-60721e741c"},
+{id:"fp2:2-10",set:"fp2",num:"2-10",name:"Probe Droid",type:"figure",p:"hb-789efb2ee5"},
+{id:"fp2:2-11",set:"fp2",num:"2-11",name:"Cad Bane",detail:"silver guns, silver hat band",type:"figure",p:"hb-ea4ab1293f"},
+{id:"fp2:2-11b",set:"fp2",num:"2-11b",name:"Cad Bane",detail:"black guns variant, plain hat",type:"figure",p:"x-cadblack"},
+{id:"fp2:2-12",set:"fp2",num:"2-12",name:"AT-AT Pilot",type:"figure",p:"hb-854226195b"},
+{id:"fp2:2-13",set:"fp2",num:"2-13",name:"ARF Trooper",detail:"white",type:"figure",p:"hb-80face5253"},
+{id:"fp2:2-14",set:"fp2",num:"2-14",name:"Commander Neyo",type:"figure",p:"hb-9f54442228"},
+{id:"fp2:2-15",set:"fp2",num:"2-15",name:"Yoda",detail:"lightsaber",type:"figure",p:"hb-e4dcef07dc"},
+{id:"fp2:2-16",set:"fp2",num:"2-16",name:"Luke Skywalker",detail:"white farmboy outfit",type:"figure",p:"hb-f128c2b6c5"},
+{id:"fp2:2-17",set:"fp2",num:"2-17",name:"Han Solo",detail:"Bespin outfit",type:"figure",p:"x-han217",pn:"Small photo from the official Series 2 booklet. No larger photo of this figure was found."},
+{id:"fp2:2-18",set:"fp2",num:"2-18",name:"Shadow Guard",type:"figure",p:"hb-097b0cf64f"},
+{id:"fp2:2-19",set:"fp2",num:"2-19",name:"Sandtrooper Commander",detail:"white pauldron",type:"figure",p:"hb-0b4ebc9545"},
+{id:"fp2:2-20",set:"fp2",num:"2-20",name:"R4-P17",type:"figure",p:"hb-b941888029"},
+{id:"fp2:2-21",set:"fp2",num:"2-21",name:"TC-14",type:"figure",p:"hb-67ff55adef"},
+{id:"fp2:2-22",set:"fp2",num:"2-22",name:"Coruscant Guard",detail:"two pistols, dark shoulder piece",type:"figure",p:"hb-36e198a633",pn:"The official booklet shows this figure as number 2-22. Galactic Hunter believes the names of 2-22 and 2-29 were printed the wrong way round."},
+{id:"fp2:2-23",set:"fp2",num:"2-23",name:"Clone Trooper Commander",detail:"yellow stripes",type:"figure",p:"hb-176d5f9fc7"},
+{id:"fp2:2-24",set:"fp2",num:"2-24",name:"Clone Pilot Goji",type:"figure",p:"hb-1794fd8648"},
+{id:"fp2:2-25",set:"fp2",num:"2-25",name:"Clone Trooper Denal",type:"figure",p:"hb-599965d197"},
+{id:"fp2:2-26",set:"fp2",num:"2-26",name:"Shadowtrooper",type:"figure",p:"hb-770c8d4bfd"},
+{id:"fp2:2-27",set:"fp2",num:"2-27",name:"Boba Fett",detail:"white concept figure",type:"figure",p:"hb-cea375b351"},
+{id:"fp2:2-28",set:"fp2",num:"2-28",name:"Shock Trooper",type:"figure",p:"hb-8858a1c8c6"},
+{id:"fp2:2-29",set:"fp2",num:"2-29",name:"Clone Commander Fil",detail:"wide black visor, red chest emblem",type:"figure",p:"x-fil229",pn:"The official booklet shows this figure as number 2-29. Galactic Hunter believes the names of 2-22 and 2-29 were printed the wrong way round. Small photo from the official Series 2 booklet. No larger photo of this figure was found."},
+{id:"fp2:2-30",set:"fp2",num:"2-30",name:"Count Dooku",detail:"blind pack exclusive",type:"figure",p:"hb-86ae2f9649"},
+{id:"fp2:2-31",set:"fp2",num:"2-31",name:"Clone Trooper",detail:"helmet off; blind pack exclusive",type:"figure",p:"hb-76e7db8456"},
+{id:"fp2:2-32",set:"fp2",num:"2-32",name:"Mace Windu",detail:"blind pack exclusive",type:"figure",p:"hb-8cf2a1117c"},
+{id:"fp2:2-33",set:"fp2",num:"2-33",name:"Tusken Raider",detail:"blind pack exclusive",type:"figure",p:"hb-cca8e9530a"},
+{id:"fp2:2-34",set:"fp2",num:"2-34",name:"Obi-Wan Kenobi",detail:"Episode III; blind pack exclusive",type:"figure",p:"hb-b54c5d9dae"},
+{id:"fp2:2-35",set:"fp2",num:"2-35",name:"MagnaGuard",detail:"grey body, cream cloak; blind pack exclusive",type:"figure",p:"hb-52c60a2f2c"},
+{id:"fp2:2-36",set:"fp2",num:"2-36",name:"Darth Vader",detail:"left hand waving; Imperial Shuttle 8-pack",type:"figure",p:"hb-0ab196f239"},
+{id:"fp2:2-37",set:"fp2",num:"2-37",name:"Grand Moff Tarkin",detail:"Imperial Shuttle 8-pack",type:"figure",p:"hb-2595f06171"},
+{id:"fp2:2-38",set:"fp2",num:"2-38",name:"Luke Skywalker",detail:"X-Wing pilot; X-Wing 8-pack",type:"figure",p:"hb-de4ffe7695"},
+{id:"fp2:2-39",set:"fp2",num:"2-39",name:"Princess Leia",detail:"X-Wing 8-pack",type:"figure",p:"hb-07cb53ad28"},
+{id:"fp2:2-40",set:"fp2",num:"2-40",name:"Cad Bane",detail:"Denal disguise; Speeder Bike 12-pack",type:"figure",p:"hb-e6948787a1"},
+{id:"fp2:2-41",set:"fp2",num:"2-41",name:"Clone Trooper",detail:"long rifle; Speeder Bike 12-pack",type:"figure",p:"hb-64ad7cb408"},
+{id:"fp2:2-42",set:"fp2",num:"2-42",name:"Clone Pilot",detail:"standing, red roundels on helmet; Republic Dropship 12-pack",type:"figure",p:"hb-abe7f92a56",pn:"Two different clone pilots came in this pack. The checklists do not say which is 2-42 and which is 2-43."},
+{id:"fp2:2-43",set:"fp2",num:"2-43",name:"Clone Pilot",detail:"blue helmet, long rifle; Republic Dropship 12-pack",type:"figure",p:"hb-20e52c444e",pn:"Two different clone pilots came in this pack. The checklists do not say which is 2-42 and which is 2-43."},
+{id:"fp2:barc-speeder-bike-speeder-bike-12-pack",set:"fp2",name:"BARC Speeder Bike",detail:"Speeder Bike 12-pack",type:"vehicle",p:"hb-db82e41985"},
+{id:"fp2:pirate-speeder-bike-speeder-bike-12-pack",set:"fp2",name:"Pirate Speeder Bike",detail:"Speeder Bike 12-pack",type:"vehicle",p:"hb-883e3e2757"},
+{id:"fp2:imperial-shuttle-8-pack",set:"fp2",name:"Imperial Shuttle",detail:"8-pack",type:"vehicle",p:"hb-d4912b4322"},
+{id:"fp2:republic-attack-dropship-12-pack",set:"fp2",name:"Republic Attack Dropship",detail:"12-pack",type:"vehicle",p:"hb-4759ce621f"},
+{id:"fp2:x-wing-fighter-small-8-pack",set:"fp2",name:"X-Wing Fighter (small)",detail:"8-pack",type:"vehicle",p:"hb-c5f5801b49"},
+{id:"fp3:3-1",set:"fp3",num:"3-1",name:"Luke Skywalker",detail:"Jedi, hologram",type:"figure",p:"hb-0d4308583d"},
+{id:"fp3:3-2",set:"fp3",num:"3-2",name:"Mace Windu",detail:"hologram",type:"figure",p:"hb-006329c751"},
+{id:"fp3:3-3",set:"fp3",num:"3-3",name:"Count Dooku",detail:"hologram",type:"figure",p:"hb-ce8bf47b85"},
+{id:"fp3:3-4",set:"fp3",num:"3-4",name:"Cad Bane",detail:"hologram",type:"figure",p:"hb-c62fb754d9"},
+{id:"fp3:3-5",set:"fp3",num:"3-5",name:"Obi-Wan Kenobi",detail:"hologram",type:"figure",p:"hb-1cd2e80539"},
+{id:"fp3:3-6",set:"fp3",num:"3-6",name:"Jabba the Hutt",detail:"hologram",type:"figure",p:"hb-0b43feb685"},
+{id:"fp3:3-7",set:"fp3",num:"3-7",name:"Darth Vader",detail:"hologram, left hand raised",type:"figure",p:"hb-0063296b0f"},
+{id:"fp3:3-8",set:"fp3",num:"3-8",name:"Yoda",detail:"hologram, lightsaber",type:"figure",p:"hb-19e9ed453e"},
+{id:"fp3:3-9",set:"fp3",num:"3-9",name:"Clone Commander Cody",detail:"hologram",type:"figure",p:"hb-0a67bb822a"},
+{id:"fp3:3-10",set:"fp3",num:"3-10",name:"Anakin Skywalker",detail:"hologram",type:"figure",p:"hb-25c48b07d7"},
+{id:"fp3:3-11",set:"fp3",num:"3-11",name:"Princess Leia",detail:"hologram",type:"figure",p:"hb-18ca6d39b4"},
+{id:"fp3:3-12",set:"fp3",num:"3-12",name:"Grand Moff Tarkin",detail:"hologram",type:"figure",p:"hb-7e190f71ad"},
+{id:"fp3:3-13",set:"fp3",num:"3-13",name:"Captain Rex",detail:"hologram",type:"figure",p:"hb-752879542d"},
+{id:"fp3:3-14",set:"fp3",num:"3-14",name:"Ahsoka Tano",type:"figure",p:"hb-a30a9ea93b"},
+{id:"fp3:3-15",set:"fp3",num:"3-15",name:"Biggs Darklighter",type:"figure",p:"hb-626213863d"},
+{id:"fp3:3-16",set:"fp3",num:"3-16",name:"Aurra Sing",type:"figure",p:"hb-e57a4460b0"},
+{id:"fp3:3-17",set:"fp3",num:"3-17",name:"Han Solo",detail:"skiff escape",type:"figure",p:"hb-7db3cf4df0"},
+{id:"fp3:3-18",set:"fp3",num:"3-18",name:"General Veers",type:"figure",p:"hb-d1a7a55e81"},
+{id:"fp3:3-19",set:"fp3",num:"3-19",name:"Princess Leia",detail:"Boushh disguise",type:"figure",p:"hb-bca0b37940"},
+{id:"fp3:3-20",set:"fp3",num:"3-20",name:"Darth Maul",detail:"cybernetic legs",type:"figure",p:"hb-bf3c2d8647"},
+{id:"fp3:3-21",set:"fp3",num:"3-21",name:"Savage Opress",type:"figure",p:"hb-146040bb51"},
+{id:"fp3:3-22",set:"fp3",num:"3-22",name:"K-3PO",type:"figure",p:"hb-37601e3991"},
+{id:"fp3:3-23",set:"fp3",num:"3-23",name:"MagnaGuard",detail:"cream robot, cream cloak",type:"figure",p:"hb-c4c1abacda"},
+{id:"fp3:3-24",set:"fp3",num:"3-24",name:"Kamino ARF Trooper",type:"figure",p:"hb-61f8bf274f"},
+{id:"fp3:3-25",set:"fp3",num:"3-25",name:"R3-S6",type:"figure",p:"hb-c35cdee532"},
+{id:"fp3:3-26",set:"fp3",num:"3-26",name:"R7-D4",type:"figure",p:"hb-0d578fcdcc"},
+{id:"fp3:3-27",set:"fp3",num:"3-27",name:"Clone Commander Gree",type:"figure",p:"hb-d204ccb86f"},
+{id:"fp3:3-28",set:"fp3",num:"3-28",name:"Clone Trooper Sergeant",detail:"bright green",type:"figure",p:"hb-e8bba61f3b"},
+{id:"fp3:3-29",set:"fp3",num:"3-29",name:"Super Battle Droid",detail:"blind pack exclusive",type:"figure",p:"hb-8ae1c0f13b"},
+{id:"fp3:3-30",set:"fp3",num:"3-30",name:"Luke Skywalker",detail:"Endor; blind pack exclusive",type:"figure",p:"hb-d25fa1fb89"},
+{id:"fp3:3-31",set:"fp3",num:"3-31",name:"Scout Trooper",detail:"blind pack exclusive",type:"figure",p:"hb-5665614fa0"},
+{id:"fp3:3-32",set:"fp3",num:"3-32",name:"Wicket W. Warrick",detail:"blind pack exclusive",type:"figure",p:"hb-50c7c8f453"},
+{id:"fp3:3-33",set:"fp3",num:"3-33",name:"Jawa",detail:"blind pack exclusive",type:"figure",p:"hb-94daaab7cc"},
+{id:"fp3:3-34",set:"fp3",num:"3-34",name:"Darth Maul",detail:"Naboo Starfighter 8-pack",type:"figure",p:"hb-24b9e98a47"},
+{id:"fp3:3-35",set:"fp3",num:"3-35",name:"Anakin Skywalker",detail:"Naboo Starfighter 8-pack",type:"figure",p:"hb-2d762d08e0"},
+{id:"fp3:3-36",set:"fp3",num:"3-36",name:"TIE Pilot",detail:"pistol raised; X-Wing vs. TIE Fighter pack",type:"figure",p:"hb-df6f2d66de",pn:"Two TIE Pilots came in this pack. The checklists do not say which pose has which number."},
+{id:"fp3:3-37",set:"fp3",num:"3-37",name:"Luke Skywalker",detail:"X-Wing vs. TIE Fighter pack",type:"figure",p:"hb-b2f82b4144"},
+{id:"fp3:3-38",set:"fp3",num:"3-38",name:"TIE Pilot",detail:"fists out; X-Wing vs. TIE Fighter pack",type:"figure",p:"hb-de1f5a13b4",pn:"Two TIE Pilots came in this pack. The checklists do not say which pose has which number."},
+{id:"fp3:3-39",set:"fp3",num:"3-39",name:"Wedge Antilles",detail:"X-Wing vs. TIE Fighter pack",type:"figure",p:"hb-54f89c7813"},
+{id:"fp3:naboo-starfighter-8-pack",set:"fp3",name:"Naboo Starfighter",detail:"8-pack",type:"vehicle",p:"hb-d3089bd988"},
+{id:"fp3:tie-fighter-x-wing-vs-tie-fighter-pack",set:"fp3",name:"TIE Fighter",detail:"X-Wing vs. TIE Fighter pack",type:"vehicle",p:"hb-7ae7204602"},
+{id:"fp3:x-wing-fighter-large-x-wing-vs-tie-fighter-pack",set:"fp3",name:"X-Wing Fighter (large)",detail:"X-Wing vs. TIE Fighter pack",type:"vehicle",p:"hb-71fad368df"},
+{id:"fp4:obi-wan-kenobi-hologram",set:"fp4",num:"4-1",name:"Obi-Wan Kenobi",detail:"hologram",type:"figure",p:"hb-f2c606a5d5"},
+{id:"fp4:stormtrooper-hologram",set:"fp4",num:"4-2",name:"Stormtrooper",detail:"hologram",type:"figure",p:"hb-38cb2f54d5"},
+{id:"fp4:darth-vader-hologram",set:"fp4",num:"4-3",name:"Darth Vader",detail:"hologram",type:"figure",p:"hb-a97f7b3d6c"},
+{id:"fp4:yoda-hologram",set:"fp4",num:"4-4",name:"Yoda",detail:"hologram",type:"figure",p:"hb-19a73b482f"},
+{id:"fp4:boba-fett-hologram",set:"fp4",num:"4-5",name:"Boba Fett",detail:"hologram",type:"figure",p:"hb-3772b80b35"},
+{id:"fp4:sandtrooper-hologram",set:"fp4",num:"4-6",name:"Sandtrooper",detail:"hologram",type:"figure",p:"hb-6fa05addb3"},
+{id:"fp4:chewbacca-hologram",set:"fp4",num:"4-7",name:"Chewbacca",detail:"hologram",type:"figure",p:"hb-3f25d40c98"},
+{id:"fp4:captain-rex-hologram",set:"fp4",num:"4-8",name:"Captain Rex",detail:"hologram",type:"figure",p:"hb-e5761af8a4"},
+{id:"fp4:clone-trooper-hologram",set:"fp4",num:"4-9",name:"Clone Trooper",detail:"hologram",type:"figure",p:"hb-257166d24a"},
+{id:"fp4:lando-calrissian-hologram",set:"fp4",num:"4-10",name:"Lando Calrissian",detail:"hologram",type:"figure",p:"hb-ebd09486fa"},
+{id:"fp4:han-solo-hoth",set:"fp4",num:"4-11",name:"Han Solo",detail:"Hoth",type:"figure",p:"hb-7e89cd0f09"},
+{id:"fp4:saesee-tiin",set:"fp4",num:"4-12",name:"Saesee Tiin",type:"figure",p:"hb-3be01044a9"},
+{id:"fp4:ki-adi-mundi",set:"fp4",num:"4-13",name:"Ki-Adi-Mundi",type:"figure",p:"hb-a2db50a7ff"},
+{id:"fp4:darth-maul-cybernetic-legs",set:"fp4",num:"4-14",name:"Darth Maul",detail:"cybernetic legs",type:"figure",p:"hb-defcbcb9f2"},
+{id:"fp4:captain-typho",set:"fp4",num:"4-15",name:"Captain Typho",type:"figure",p:"hb-3ce917f22f"},
+{id:"fp4:zam-wesell",set:"fp4",num:"4-16",name:"Zam Wesell",type:"figure",p:"hb-facc959161"},
+{id:"fp4:r5-d4",set:"fp4",num:"4-17",name:"R5-D4",type:"figure",p:"hb-7c98755995"},
+{id:"fp4:asajj-ventress",set:"fp4",num:"4-18",name:"Asajj Ventress",type:"figure",p:"hb-9c44a653e4"},
+{id:"fp4:greedo",set:"fp4",num:"4-19",name:"Greedo",type:"figure",p:"hb-c578fb3e5a"},
+{id:"fp4:arc-trooper-captain",set:"fp4",num:"4-20",name:"ARC Trooper Captain",type:"figure",p:"hb-9000ed997d"},
+{id:"fp4:yoda",set:"fp4",num:"4-21",name:"Yoda",type:"figure",p:"hb-ed93315aa1"},
+{id:"fp4:r7-a7",set:"fp4",num:"4-22",name:"R7-A7",type:"figure",p:"hb-596e3b4d65"},
+{id:"fp4:galactic-marine-clone-trooper",set:"fp4",num:"4-23",name:"Galactic Marine Clone Trooper",type:"figure",p:"hb-beb008e98c"},
+{id:"fp4:carnor-jax",set:"fp4",num:"4-24",name:"Carnor Jax",type:"figure",p:"hb-adf14c7bd2"},
+{id:"fp4:luke-skywalker",set:"fp4",num:"4-25",name:"Luke Skywalker",type:"figure",p:"hb-245e1ebd4f"},
+{id:"fp4:han-solo-in-carbonite",set:"fp4",num:"4-26",name:"Han Solo",detail:"in carbonite",type:"figure",p:"hb-c8b0793116"},
+{id:"fp4:r-3po",set:"fp4",num:"4-27",name:"R-3PO",type:"figure",p:"hb-65a5806d42"},
+{id:"fp4:han-solo-stormtrooper-disguise",set:"fp4",num:"4-28",name:"Han Solo",detail:"Stormtrooper disguise",type:"figure",p:"hb-d224c2b0bb"},
+{id:"fp4:luke-skywalker-stormtrooper-disguise",set:"fp4",num:"4-29",name:"Luke Skywalker",detail:"Stormtrooper disguise",type:"figure",p:"hb-fcd0b13fce"},
+{id:"fp4:r6-h5",set:"fp4",num:"4-30",name:"R6-H5",type:"figure",p:"hb-7aa5bd1cd3"},
+{id:"fp4:jango-fett-blind-bag-exclusive",set:"fp4",num:"4-31",name:"Jango Fett",detail:"blind bag exclusive",type:"figure",p:"hb-1b58359579"},
+{id:"fp4:plo-koon-blind-bag-exclusive",set:"fp4",num:"4-32",name:"Plo Koon",detail:"blind bag exclusive",type:"figure",p:"hb-cd5a058951"},
+{id:"fp4:clone-flametrooper-blind-bag-exclusive",set:"fp4",num:"4-33",name:"Clone Flametrooper",detail:"blind bag exclusive",type:"figure",p:"hb-41b08f0db6"},
+{id:"fp4:republic-commando-blind-bag-exclusive",set:"fp4",num:"4-34",name:"Republic Commando",detail:"blind bag exclusive",type:"figure",p:"hb-3f9da07e6f"},
+{id:"fp4:clone-gunner-battle-on-geonosis-pack",set:"fp4",num:"4-35",name:"Clone Gunner",detail:"Battle on Geonosis pack",type:"figure",p:"hb-57e5d1da27"},
+{id:"fp4:yoda-battle-on-geonosis-pack",set:"fp4",num:"4-36",name:"Yoda",detail:"Battle on Geonosis pack",type:"figure",p:"hb-e8b336f652"},
+{id:"fp4:anakin-skywalker-geonosis-arena-battle-pack",set:"fp4",num:"4-37",name:"Anakin Skywalker",detail:"Geonosis Arena Battle pack",type:"figure",p:"hb-97f506a55f"},
+{id:"fp4:padm-amidala-geonosis-arena-battle-pack",set:"fp4",num:"4-38",name:"Padmé Amidala",detail:"Geonosis Arena Battle pack",type:"figure",p:"hb-1dafd86b95"},
+{id:"fp4:obi-wan-kenobi-slave-i-pack",set:"fp4",num:"4-39",name:"Obi-Wan Kenobi",detail:"Slave I pack",type:"figure",p:"ck-s4-39"},
+{id:"fp4:jango-fett-slave-i-pack",set:"fp4",num:"4-40",name:"Jango Fett",detail:"Slave I pack",type:"figure",p:"hb-35fb3a705c"},
+{id:"fp4:obi-wan-kenobi-geonosian-starfighter-pack",set:"fp4",num:"4-41",name:"Obi-Wan Kenobi",detail:"Geonosian Starfighter pack",type:"figure",p:"hb-4d0e1c1701"},
+{id:"fp4:geonosian-geonosian-starfighter-pack",set:"fp4",num:"4-42",name:"Geonosian",detail:"Geonosian Starfighter pack",type:"figure",p:"hb-c365d572d1"},
+{id:"fp4:destroyer-droid-hailfire-droid-launcher",set:"fp4",num:"4-43",name:"Destroyer Droid",detail:"Hailfire Droid launcher",type:"figure",p:"hb-cfd3df4773"},
+{id:"fp4:super-battle-droid-hailfire-droid-launcher",set:"fp4",num:"4-44",name:"Super Battle Droid",detail:"Hailfire Droid launcher",type:"figure",p:"hb-8ae1c0f13b",same:"fp3:3-29"},
+{id:"fp4:mace-windu-republic-gunship-launcher",set:"fp4",num:"4-45",name:"Mace Windu",detail:"Republic Gunship launcher",type:"figure",p:"hb-b6191e7bf8"},
+{id:"fp4:kit-fisto-republic-gunship-launcher",set:"fp4",num:"4-46",name:"Kit Fisto",detail:"Republic Gunship launcher",type:"figure",p:"hb-809b7f07ca"},
+{id:"fp4:slave-i-class-iii-8-pack",set:"fp4",name:"Slave I",detail:"Class III 8-pack",type:"vehicle",p:"hb-970641a83d"},
+{id:"fp4:geonosian-starfighter-class-iii-8-pack",set:"fp4",name:"Geonosian Starfighter",detail:"Class III 8-pack",type:"vehicle",p:"hb-1e62c0a30a"},
+{id:"fp4:hailfire-droid-rapid-fire-launcher",set:"fp4",name:"Hailfire Droid",detail:"rapid-fire launcher",type:"vehicle",p:"hb-1b557e13a9"},
+{id:"fp4:republic-gunship-rapid-fire-launcher",set:"fp4",name:"Republic Gunship",detail:"rapid-fire launcher",type:"vehicle",p:"hb-5b5a598eb7"},
+{id:"tins:ziro-the-hutt-darth-maul-tin",set:"tins",name:"Ziro the Hutt",detail:"Darth Maul tin",type:"figure",p:"hb-285c83824a"},
+{id:"tins:darth-maul-metallic-darth-maul-tin",set:"tins",name:"Darth Maul",detail:"metallic; Darth Maul tin",type:"figure",p:"hb-2704f71486"},
+{id:"tins:yoda-yoda-tin",set:"tins",name:"Yoda",detail:"Yoda tin",type:"figure",p:"hb-e8b336f652",same:"fp4:yoda-battle-on-geonosis-pack"},
+{id:"tins:darth-sidious-yoda-tin",set:"tins",name:"Darth Sidious (Emperor Palpatine)",detail:"clear hologram; Yoda tin",type:"figure",p:"hb-1c509fd8ab"},
+{id:"tins:clone-commander-boost-darth-maul-tin",set:"tins",name:"Clone Commander Boost",detail:"Darth Maul tin",type:"figure",p:"hb-fb8686cc2b"},
+{id:"tins:clone-commander-fox-darth-maul-tin",set:"tins",name:"Clone Commander Fox",detail:"Darth Maul tin",type:"figure",p:"hb-4259af8153"},
+{id:"tins:clone-commander-lock-darth-maul-tin",set:"tins",name:"Clone Commander Lock",detail:"Darth Maul tin",type:"figure",p:"hb-9c883e869b"},
+{id:"tins:clone-commander-sinker-darth-maul-tin",set:"tins",name:"Clone Commander Sinker",detail:"Darth Maul tin",type:"figure",p:"hb-0ae31a1873"},
+{id:"tins:clone-commander-wolffe-darth-maul-tin",set:"tins",name:"Clone Commander Wolffe",detail:"Darth Maul tin",type:"figure",p:"hb-af0e7c78f3"},
+{id:"tins:clone-pilot-warthog-darth-maul-tin",set:"tins",name:"Clone Pilot Warthog",detail:"Darth Maul tin",type:"figure",p:"hb-e6128e8f5f"},
+{id:"tins:horn-company-trooper-darth-maul-tin",set:"tins",name:"Horn Company Trooper",detail:"Darth Maul tin",type:"figure",p:"hb-8562e95ff6"},
+{id:"tins:clone-trooper-phase-2-darth-maul-tin",set:"tins",name:"Clone Trooper",detail:"Phase 2; Darth Maul tin",type:"figure",p:"hb-29fadfa7c2",same:"fp1:1-13"},
+{id:"tins:emperor-palpatine-darth-maul-tin",set:"tins",name:"Emperor Palpatine",detail:"Darth Maul tin",type:"figure",p:"hb-dd8621d208",same:"fp1:1-16"},
+{id:"tins:imperial-guard-darth-maul-tin",set:"tins",name:"Imperial Guard",detail:"Darth Maul tin",type:"figure",p:"hb-df03591800",same:"fp1:1-21"},
+{id:"tins:jango-fett-pointing-gun-darth-maul-tin",set:"tins",name:"Jango Fett",detail:"pointing gun; Darth Maul tin",type:"figure",p:"hb-33f362ca7b",same:"fp1:1-29"},
+{id:"tins:kit-fisto-darth-maul-tin",set:"tins",name:"Kit Fisto",detail:"Darth Maul tin",type:"figure",p:"hb-a8b185ace5",same:"fp1:1-18"},
+{id:"tins:obi-wan-kenobi-episode-i-darth-maul-tin",set:"tins",name:"Obi-Wan Kenobi",detail:"Episode I; Darth Maul tin",type:"figure",p:"hb-276ea0961b",same:"fp1:1-27"},
+{id:"tins:r2-d2-darth-maul-tin",set:"tins",name:"R2-D2",detail:"Darth Maul tin",type:"figure",p:"hb-8c9a9111e9",same:"fp1:1-17"},
+{id:"tins:501st-clone-trooper-yoda-tin",set:"tins",name:"501st Clone Trooper",detail:"Yoda tin",type:"figure",p:"hb-42951bb823"},
+{id:"tins:chewbacca-light-brown-yoda-tin",set:"tins",name:"Chewbacca",detail:"light brown; Yoda tin",type:"figure",p:"hb-1ddf77b28a"},
+{id:"tins:destroyer-droid-yoda-tin",set:"tins",name:"Destroyer Droid",detail:"Yoda tin",type:"figure",p:"hb-cfd3df4773",same:"fp4:destroyer-droid-hailfire-droid-launcher"},
+{id:"tins:geonosian-arf-trooper-yoda-tin",set:"tins",name:"Geonosian ARF Trooper",detail:"Yoda tin",type:"figure",p:"hb-9d5bc52bbd"},
+{id:"tins:kashyyyk-elite-trooper-yoda-tin",set:"tins",name:"Kashyyyk Elite Trooper",detail:"Yoda tin",type:"figure",p:"hb-c6cbd5d331"},
+{id:"tins:super-battle-droid-yoda-tin",set:"tins",name:"Super Battle Droid",detail:"Yoda tin",type:"figure",p:"hb-8ae1c0f13b",same:"fp3:3-29"},
+{id:"pods:clear-fighter-pod-blind-packs-4-packs-and-larger",set:"pods",name:"Clear Fighter Pod",detail:"blind packs, 4-packs and larger",type:"pod",p:"x-clear"},
+{id:"pods:coloured-vehicle-pod-millennium-falcon-series-1-8-pack",set:"pods",name:"Coloured vehicle Pod: Millennium Falcon",detail:"Series 1 8-pack",type:"pod"},
+{id:"pods:coloured-vehicle-pod-sith-infiltrator-series-1-8-pack",set:"pods",name:"Coloured vehicle Pod: Sith Infiltrator",detail:"Series 1 8-pack",type:"pod"},
+{id:"pods:coloured-pods-jedi-starfighter-series-1-12-pack",set:"pods",name:"Coloured Pods: Jedi Starfighter",detail:"Series 1 12-pack",type:"pod",p:"x-blackpod",pn:"The coloured pods in this pack are black."},
+{id:"pods:coloured-pods-millennium-falcon-series-1-12-pack",set:"pods",name:"Coloured Pods: Millennium Falcon",detail:"Series 1 12-pack",type:"pod",p:"x-blackpod",pn:"The coloured pods in this pack are black."},
+{id:"pods:coloured-pods-hoth-series-1-16-pack",set:"pods",name:"Coloured Pods: Hoth",detail:"Series 1 16-pack",type:"pod",p:"x-blackpod",pn:"The pods in this pack are black."},
+{id:"pods:darth-maul-tin-pods-black-and-red",set:"pods",name:"Darth Maul tin Pods",detail:"black and red",type:"pod"},
+{id:"pods:yoda-tin-pods-set-of-4",set:"pods",name:"Yoda tin Pods",detail:"set of 4, amber and green",type:"pod",p:"x-yodapod",pn:"Shown inside the sealed tin set."},
+{id:"pods:spinfire-launcher-series-3-and-4",set:"pods",name:"Spinfire Launcher",detail:"Series 3 and 4",type:"pod",p:"crop-spinfire",pn:"Shown inside a sealed Series 4 pack."},
+{id:"pods:turbo-launcher-series-4-class-iii",set:"pods",name:"Turbo Launcher",detail:"Series 4 Class III",type:"pod"},
+{id:"fpp:mystery-bag-series-1-2-figures-1-pod",set:"fpp",name:"Mystery Bag, Series 1",detail:"2 figures, 1 Pod",type:"product",p:"hb-1f1e93d933"},
+{id:"fpp:mystery-bag-series-2-2-figures-1-pod",set:"fpp",name:"Mystery Bag, Series 2",detail:"2 figures, 1 Pod",type:"product",p:"hb-38f4e4d86e"},
+{id:"fpp:mystery-bag-series-3-2-figures",set:"fpp",name:"Mystery Bag, Series 3",detail:"2 figures, 1 Pod",type:"product",p:"hb-8ec846879d"},
+{id:"fpp:mystery-bag-series-4-2-figures-1-pod",set:"fpp",name:"Mystery Bag, Series 4",detail:"2 figures, 1 Pod",type:"product",p:"hb-12ffc3da0f"},
+{id:"fpp:figure-4-pack-series-1-4-figures-2-pods",set:"fpp",name:"Figure 4-Pack, Series 1",detail:"4 figures, 2 Pods",type:"product",p:"hb-7e828b73c5"},
+{id:"fpp:figure-4-pack-series-2",set:"fpp",name:"Figure 4-Pack, Series 2",type:"product",p:"hb-d3cbcb1dcb"},
+{id:"fpp:figure-4-pack-series-3",set:"fpp",name:"Figure 4-Pack, Series 3",type:"product",p:"hb-bba0c7044c"},
+{id:"fpp:class-i-4-pack-series-4-4-figures-1-pod-spinfire-launcher",set:"fpp",name:"Class I 4-Pack, Series 4",detail:"4 figures, 1 Pod, Spinfire launcher",type:"product",p:"hb-dc42ec53e0"},
+{id:"fpp:millennium-falcon-8-pack-series-1",set:"fpp",name:"Millennium Falcon 8-Pack",detail:"Series 1",type:"product",p:"hb-e5adc26398"},
+{id:"fpp:sith-infiltrator-8-pack-series-1",set:"fpp",name:"Sith Infiltrator 8-Pack",detail:"Series 1",type:"product",p:"hb-0ff5d19f82"},
+{id:"fpp:jedi-starfighter-12-pack-series-1",set:"fpp",name:"Jedi Starfighter 12-Pack",detail:"Series 1",type:"product",p:"hb-99f5da2167"},
+{id:"fpp:millennium-falcon-12-pack-series-1",set:"fpp",name:"Millennium Falcon 12-Pack",detail:"Series 1",type:"product",p:"hb-1332b80ca9"},
+{id:"fpp:at-at-and-snowspeeder-hoth-16-pack-series-1",set:"fpp",name:"AT-AT and Snowspeeder Hoth 16-Pack",detail:"Series 1",type:"product",p:"hb-9a705c9d90"},
+{id:"fpp:super-battle-set-30-pack-series-1-costco-2-snowspeeders",set:"fpp",name:"Super Battle Set 30-Pack",detail:"Series 1, Costco; 2 Snowspeeders",type:"product",p:"hb-f9c0bfc83f"},
+{id:"fpp:amc-theatres-giveaway-series-1-random-figure",set:"fpp",name:"AMC Theatres giveaway",detail:"Series 1, random figure",type:"product"},
+{id:"fpp:imperial-shuttle-8-pack-series-2",set:"fpp",name:"Imperial Shuttle 8-Pack",detail:"Series 2",type:"product",p:"hb-52d76798de"},
+{id:"fpp:x-wing-fighter-8-pack-series-2",set:"fpp",name:"X-Wing Fighter 8-Pack",detail:"Series 2",type:"product",p:"hb-dc4abfa38c"},
+{id:"fpp:barc-and-pirate-speeder-bike-12-pack-series-2",set:"fpp",name:"BARC and Pirate Speeder Bike 12-Pack",detail:"Series 2",type:"product",p:"hb-5126aac62e"},
+{id:"fpp:republic-attack-dropship-12-pack-series-2",set:"fpp",name:"Republic Attack Dropship 12-Pack",detail:"Series 2",type:"product",p:"hb-9422e0e241"},
+{id:"fpp:naboo-starfighter-8-pack-series-3",set:"fpp",name:"Naboo Starfighter 8-Pack",detail:"Series 3",type:"product",p:"hb-89b2187a14"},
+{id:"fpp:x-wing-vs-tie-fighter-16-pack-series-3",set:"fpp",name:"X-Wing vs. TIE Fighter 16-Pack",detail:"Series 3",type:"product",p:"hb-c08ca4ac7c"},
+{id:"fpp:battle-on-geonosis-class-ii-7-pack-series-4",set:"fpp",name:"Battle on Geonosis Class II 7-Pack",detail:"Series 4",type:"product",p:"ck-pk-battle-on-geonosis"},
+{id:"fpp:geonosis-arena-battle-class-ii-7-pack-series-4",set:"fpp",name:"Geonosis Arena Battle Class II 7-Pack",detail:"Series 4",type:"product",p:"hb-bdf817a454"},
+{id:"fpp:slave-i-class-iii-8-pack-series-4",set:"fpp",name:"Slave I Class III 8-Pack",detail:"Series 4",type:"product",p:"hb-76d21bb99c"},
+{id:"fpp:geonosian-starfighter-class-iii-8-pack-series-4",set:"fpp",name:"Geonosian Starfighter Class III 8-Pack",detail:"Series 4",type:"product",p:"hb-9b261c22d9"},
+{id:"fpp:hailfire-droid-launcher-series-4",set:"fpp",name:"Hailfire Droid Launcher",detail:"Series 4",type:"product",p:"hb-993b59c675"},
+{id:"fpp:republic-gunship-launcher-series-4",set:"fpp",name:"Republic Gunship Launcher",detail:"Series 4",type:"product",p:"hb-c3819c00f0"},
+{id:"fpp:special-edition-darth-maul-tin-target-2012-18-figures",set:"fpp",name:"Special Edition Darth Maul Tin",detail:"Target, 2012; 18 figures",type:"product",p:"hb-ab1b775494"},
+{id:"fpp:special-edition-yoda-tin-target-2013-18-figures",set:"fpp",name:"Special Edition Yoda Tin",detail:"Target, 2013; 18 figures",type:"product",p:"hb-440fca57a1"},
+{id:"mf1:ahsoka-tano",set:"mf1",name:"Ahsoka Tano",type:"figure",p:"hb-a30a9ea93b",same:"fp3:3-14"},
+{id:"mf1:boba-fett",set:"mf1",name:"Boba Fett",type:"figure",p:"hb-fd7e2b9675",same:"fp1:1-32"},
+{id:"mf1:c-3po",set:"mf1",name:"C-3PO",type:"figure",p:"hb-0df7d0c212",same:"fp1:1-38"},
+{id:"mf1:chewbacca",set:"mf1",name:"Chewbacca",type:"figure",p:"hb-1ddf77b28a",same:"tins:chewbacca-light-brown-yoda-tin"},
+{id:"mf1:darth-vader",set:"mf1",name:"Darth Vader",type:"figure",p:"hb-67b8be55e5"},
+{id:"mf1:han-solo",set:"mf1",name:"Han Solo",type:"figure",p:"hb-7e89cd0f09",same:"fp4:han-solo-hoth"},
+{id:"mf1:luke-skywalker",set:"mf1",name:"Luke Skywalker",detail:"blue hologram",type:"figure",p:"hb-0d4308583d",same:"fp3:3-1"},
+{id:"mf1:princess-leia",set:"mf1",name:"Princess Leia",type:"figure",p:"hb-07cb53ad28",same:"fp2:2-39"},
+{id:"mf1:r2-d2",set:"mf1",name:"R2-D2",type:"figure",p:"hb-6278dcb466",same:"fp1:1-30"},
+{id:"mf1:stormtrooper",set:"mf1",name:"Stormtrooper",type:"figure",p:"hb-f98415c0bb",same:"fp1:1-36"},
+{id:"mf1:wicket",set:"mf1",name:"Wicket",type:"figure",p:"hb-50c7c8f453",same:"fp3:3-32"},
+{id:"mf1:yoda",set:"mf1",name:"Yoda",type:"figure",p:"hb-ed93315aa1",same:"fp4:yoda"},
+{id:"mf2:bb-8",set:"mf2",name:"BB-8",type:"figure",p:"hb-726a45c2e8"},
+{id:"mf2:captain-phasma",set:"mf2",name:"Captain Phasma",type:"figure",p:"hb-ba0bd56175"},
+{id:"mf2:darth-maul",set:"mf2",name:"Darth Maul",type:"figure",p:"hb-24b9e98a47",same:"fp3:3-34"},
+{id:"mf2:death-trooper",set:"mf2",name:"Death Trooper",type:"figure",p:"hb-342f4a5762"},
+{id:"mf2:finn",set:"mf2",name:"Finn",type:"figure",p:"hb-cd858f74f9"},
+{id:"mf2:jyn-erso",set:"mf2",name:"Jyn Erso",type:"figure",p:"hb-8d9c78691c"},
+{id:"mf2:kylo-ren",set:"mf2",name:"Kylo Ren",type:"figure",p:"hb-345a0b1e96"},
+{id:"mf2:obi-wan-kenobi",set:"mf2",name:"Obi-Wan Kenobi",type:"figure",p:"hb-b54c5d9dae",same:"fp2:2-34"},
+{id:"mf2:rey",set:"mf2",name:"Rey",type:"figure",p:"hb-1aabc28a56"},
+{id:"mf2:the-emperor",set:"mf2",name:"The Emperor",type:"figure",p:"hb-dd8621d208",same:"fp1:1-16"},
+{id:"mf2:tie-fighter-pilot",set:"mf2",name:"First Order TIE Fighter Pilot",type:"figure",p:"hb-c44acac5f6"},
+{id:"mf2:yoda",set:"mf2",name:"Yoda",detail:"blue hologram",type:"figure",p:"hb-19e9ed453e",same:"fp3:3-8"},
+{id:"mf3:baze-malbus",set:"mf3",name:"Baze Malbus",type:"figure",p:"hb-6f222f7d36"},
+{id:"mf3:bb-9e",set:"mf3",name:"BB-9E",type:"figure",p:"hb-7dbaaa1458"},
+{id:"mf3:chirrut-mwe",set:"mf3",name:"Chirrut Îmwe",type:"figure",p:"hb-41ee7426b6"},
+{id:"mf3:clone-commander-cody",set:"mf3",name:"Clone Commander Cody",type:"figure",p:"hb-e6fb4898cb"},
+{id:"mf3:general-leia-organa",set:"mf3",name:"General Leia Organa",type:"figure",p:"hb-27de146edb"},
+{id:"mf3:jawa",set:"mf3",name:"Jawa",type:"figure",p:"hb-94daaab7cc",same:"fp3:3-33"},
+{id:"mf3:kit-fisto",set:"mf3",name:"Kit Fisto",type:"figure",p:"hb-809b7f07ca",same:"fp4:kit-fisto-republic-gunship-launcher"},
+{id:"mf3:luke-skywalker-jedi-exile",set:"mf3",name:"Luke Skywalker",detail:"Jedi exile",type:"figure",p:"hb-a984552f29"},
+{id:"mf3:poe-dameron",set:"mf3",name:"Poe Dameron",type:"figure",p:"hb-99b0fad9ab"},
+{id:"mf3:resistance-tech-rose",set:"mf3",name:"Resistance Tech Rose",type:"figure",p:"hb-f4c1e75679"},
+{id:"mf3:sandtrooper",set:"mf3",name:"Sandtrooper",type:"figure",p:"hb-e017200641",same:"fp1:1-1"},
+{id:"mf3:supreme-leader-snoke-hologram",set:"mf3",name:"Supreme Leader Snoke",detail:"blue hologram",type:"figure",p:"hb-340ce84a18"},
+{id:"mf4:captain-cassian-andor",set:"mf4",name:"Captain Cassian Andor",type:"figure",p:"hb-b9a53e838c"},
+{id:"mf4:chewbacca-vandor-1",set:"mf4",name:"Chewbacca",detail:"Vandor-1",type:"figure",p:"hb-1703a9d41b"},
+{id:"mf4:clone-trooper",set:"mf4",name:"Clone Trooper",detail:"helmet off",type:"figure",p:"hb-76e7db8456",same:"fp2:2-31"},
+{id:"mf4:darth-vader",set:"mf4",name:"Darth Vader",detail:"red hologram",type:"figure",p:"hb-34a6b978a5",same:"fp2:2-1"},
+{id:"mf4:han-solo",set:"mf4",name:"Han Solo",type:"figure",p:"hb-a77534319a"},
+{id:"mf4:k-2so",set:"mf4",name:"K-2SO",type:"figure",p:"hb-b5613ba3bd"},
+{id:"mf4:lando-calrissian",set:"mf4",name:"Lando Calrissian",type:"figure",p:"hb-d5f8a55e83"},
+{id:"mf4:luke-skywalker",set:"mf4",name:"Luke Skywalker",type:"figure",p:"hb-b2f82b4144",same:"fp3:3-37"},
+{id:"mf4:mace-windu",set:"mf4",name:"Mace Windu",type:"figure",p:"hb-b6191e7bf8",same:"fp4:mace-windu-republic-gunship-launcher"},
+{id:"mf4:moloch",set:"mf4",name:"Moloch",type:"figure",p:"hb-09e8a69f86"},
+{id:"mf4:qi-ra-vandor-1",set:"mf4",name:"Qi'ra",detail:"Vandor-1",type:"figure",p:"hb-b3e5bb9e66"},
+{id:"mf4:stormtrooper-mimban",set:"mf4",name:"Stormtrooper",detail:"Mimban",type:"figure",p:"hb-b2e9769ac3"},
+{id:"mf5:bb-8",set:"mf5",name:"BB-8",type:"figure",p:"hb-f1211be517"},
+{id:"mf5:captain-phasma",set:"mf5",name:"Captain Phasma",type:"figure",p:"hb-18c9713049"},
+{id:"mf5:captain-rex",set:"mf5",name:"Captain Rex",type:"figure",p:"hb-3574db7175"},
+{id:"mf5:elite-praetorian-guard",set:"mf5",name:"Elite Praetorian Guard",type:"figure",p:"hb-a00c284bbc",pn:"The end of the weapon is cut off in the source photo."},
+{id:"mf5:enfys-nest",set:"mf5",name:"Enfys Nest",type:"figure",p:"hb-40303c536e"},
+{id:"mf5:han-solo",set:"mf5",name:"Han Solo",type:"figure",p:"hb-fafc105fac"},
+{id:"mf5:kylo-ren",set:"mf5",name:"Kylo Ren",type:"figure",p:"hb-ee0c96d4af"},
+{id:"mf5:magnaguard",set:"mf5",name:"MagnaGuard",type:"figure",p:"hb-9b8387eb9c"},
+{id:"mf5:maz-kanata",set:"mf5",name:"Maz Kanata",type:"figure",p:"hb-16b6d33cdb"},
+{id:"mf5:r2-d2",set:"mf5",name:"R2-D2",detail:"blue hologram",type:"figure",p:"hb-b4587e3344"},
+{id:"mf5:shoretrooper",set:"mf5",name:"Shoretrooper",type:"figure",p:"hb-644e77f8c6"},
+{id:"mf5:super-battle-droid",set:"mf5",name:"Super Battle Droid",type:"figure",p:"hb-30d8ac985d"},
+{id:"mf6:anakin-skywalker-podracer",set:"mf6",name:"Anakin Skywalker",detail:"podracer",type:"figure",p:"hb-2d762d08e0",same:"fp3:3-35"},
+{id:"mf6:c-3po-red-arm",set:"mf6",name:"C-3PO",detail:"red arm",type:"figure",p:"hb-2e1a91e7e9"},
+{id:"mf6:destroyer-droid-blue-hologram",set:"mf6",name:"Destroyer Droid",detail:"blue hologram",type:"figure",p:"hb-27e0c2177e"},
+{id:"mf6:first-order-flametrooper",set:"mf6",name:"First Order Flametrooper",type:"figure",p:"hb-bbed87f4a9"},
+{id:"mf6:fn-2187-bloodied-helmet",set:"mf6",name:"FN-2187",detail:"bloodied helmet",type:"figure",p:"hb-5830c5142c"},
+{id:"mf6:imperial-guard",set:"mf6",name:"Imperial Guard",type:"figure",p:"hb-df03591800",same:"fp1:1-21"},
+{id:"mf6:l3-37",set:"mf6",name:"L3-37",type:"figure",p:"hb-b362950f85"},
+{id:"mf6:luke-skywalker-white-robes",set:"mf6",name:"Luke Skywalker",detail:"white robes",type:"figure",p:"hb-5953071ec7"},
+{id:"mf6:porg",set:"mf6",name:"Porg",type:"figure",p:"hb-aeec67e958"},
+{id:"mf6:rey-jedi-training",set:"mf6",name:"Rey",detail:"Jedi training",type:"figure",p:"hb-a7f4d181c8"},
+{id:"mf6:sabine-wren",set:"mf6",name:"Sabine Wren",type:"figure",p:"hb-0e7bac6f8e"},
+{id:"mf6:wedge-antilles",set:"mf6",name:"Wedge Antilles",type:"figure",p:"hb-54f89c7813",same:"fp3:3-39"},
+{id:"mf6:yoda-leaping",set:"mf6",name:"Yoda",detail:"leaping",type:"figure",p:"hb-ed93315aa1",same:"fp4:yoda"},
+{id:"mfv:at-at",set:"mfv",name:"AT-AT",type:"vehicle",p:"hb-7c4ae7686e"},
+{id:"mfv:at-at-commander-with-at-at",set:"mfv",name:"AT-AT Commander",detail:"with AT-AT",type:"figure",p:"hb-2572a844ff"},
+{id:"mfv:rey-s-speeder-jakku",set:"mfv",name:"Rey's Speeder",detail:"Jakku",type:"vehicle",p:"hb-ea7b435210"},
+{id:"mfv:rey-jakku-with-rey-s-speeder",set:"mfv",name:"Rey",detail:"Jakku; with Rey's Speeder",type:"figure",p:"hb-823fad56d3"},
+{id:"mfv:snowspeeder",set:"mfv",name:"Snowspeeder",type:"vehicle",p:"hb-2294b73578"},
+{id:"mfv:luke-skywalker-with-snowspeeder",set:"mfv",name:"Luke Skywalker",detail:"with Snowspeeder",type:"figure",p:"hb-be4a5bed07"},
+{id:"mfv:millennium-falcon-vs-tie-fighter-set",set:"mfv",name:"Millennium Falcon",detail:"vs. TIE Fighter set",type:"vehicle",p:"hb-e3ea9a1db1"},
+{id:"mfv:tie-fighter-vs-millennium-falcon-set",set:"mfv",name:"TIE Fighter",detail:"vs. Millennium Falcon set",type:"vehicle",p:"hb-f34a30d2a9"},
+{id:"mfv:han-solo-falcon-vs-tie-fighter-set",set:"mfv",name:"Han Solo",detail:"Falcon vs. TIE Fighter set",type:"figure",p:"hb-49ff302a25"},
+{id:"mfv:tie-fighter-pilot-falcon-vs-tie-fighter-set",set:"mfv",name:"TIE Fighter Pilot",detail:"Falcon vs. TIE Fighter set",type:"figure",p:"hb-9262722ce3"},
+{id:"mfv:tie-silencer-vs-x-wing-set",set:"mfv",name:"TIE Silencer",detail:"vs. X-Wing set",type:"vehicle",p:"hb-43edf828d5"},
+{id:"mfv:x-wing-fighter-vs-tie-silencer-set",set:"mfv",name:"X-Wing Fighter",detail:"vs. TIE Silencer set",type:"vehicle",p:"hb-748cfc1d98"},
+{id:"mfv:kylo-ren-tie-silencer-vs-x-wing-set",set:"mfv",name:"Kylo Ren",detail:"TIE Silencer vs. X-Wing set",type:"figure",p:"hb-3211df0c0e"},
+{id:"mfv:poe-dameron-tie-silencer-vs-x-wing-set",set:"mfv",name:"Poe Dameron",detail:"TIE Silencer vs. X-Wing set",type:"figure",p:"hb-2b93f1146d"},
+{id:"wow1:bb-8-blue-hologram",set:"wow1",name:"BB-8",detail:"blue hologram",type:"figure",p:"hb-866a687122"},
+{id:"wow1:boba-fett-blue-hologram",set:"wow1",name:"Boba Fett",detail:"blue hologram",type:"figure",p:"hb-0830a2c805"},
+{id:"wow1:bucket-r1-j5-",set:"wow1",name:"Bucket (R1-J5)",type:"figure",p:"hb-9407708da5"},
+{id:"wow1:captain-phasma",set:"wow1",name:"Captain Phasma",type:"figure",p:"hb-18c9713049",same:"mf5:captain-phasma"},
+{id:"wow1:darth-maul-red-hologram",set:"wow1",name:"Darth Maul",detail:"red hologram",type:"figure",p:"hb-9dea4d85ac"},
+{id:"wow1:darth-vader",set:"wow1",name:"Darth Vader",type:"figure",p:"hb-67b8be55e5",same:"mf1:darth-vader"},
+{id:"wow1:k-2so",set:"wow1",name:"K-2SO",detail:"black hologram",type:"figure",p:"hb-e32b38cb2f"},
+{id:"wow1:kragan-gorr",set:"wow1",name:"Kragan Gorr",type:"figure",p:"hb-bd360623ac"},
+{id:"wow1:kylo-ren",set:"wow1",name:"Kylo Ren",type:"figure",p:"hb-345a0b1e96",same:"mf2:kylo-ren"},
+{id:"wow1:luke-skywalker",set:"wow1",name:"Luke Skywalker",type:"figure",p:"hb-b5cc34b232"},
+{id:"wow1:luke-skywalker-jedi-exile",set:"wow1",name:"Luke Skywalker",detail:"Jedi exile",type:"figure",p:"hb-a984552f29",same:"mf3:luke-skywalker-jedi-exile"},
+{id:"wow1:magnaguard",set:"wow1",name:"MagnaGuard",detail:"red hologram",type:"figure",p:"hb-ee084f3ef9"},
+{id:"wow1:princess-leia-blue-hologram",set:"wow1",name:"General Leia Organa",detail:"blue hologram",type:"figure",p:"hb-678ea690e3"},
+{id:"wow1:rey-jedi-training",set:"wow1",name:"Rey",detail:"Jedi training",type:"figure",q:"hb-1aabc28a56",pn:"Sources disagree. The collector list says Jedi training, but HappyBeeps shows the Series 2 Rey in this pack."},
+{id:"wow1:stormtrooper",set:"wow1",name:"Stormtrooper",detail:"black hologram",type:"figure",p:"hb-90ae6a60bf"},
+{id:"wow1:yoda-green-hologram",set:"wow1",name:"Yoda",detail:"green hologram",type:"figure",p:"hb-7a47b825df"},
+{id:"wow2:ahsoka-tano-green-hologram",set:"wow2",name:"Ahsoka Tano",detail:"green hologram",type:"figure",p:"hb-0533982222"},
+{id:"wow2:anakin-skywalker-podracer",set:"wow2",name:"Anakin Skywalker",detail:"podracer",type:"figure",p:"hb-2d762d08e0",same:"fp3:3-35"},
+{id:"wow2:bb-9e-black-hologram",set:"wow2",name:"BB-9E",detail:"black hologram",type:"figure",p:"hb-10ed21326a"},
+{id:"wow2:captain-phasma-red-hologram",set:"wow2",name:"Captain Phasma",detail:"red hologram",type:"figure",p:"hb-a7246700b4"},
+{id:"wow2:captain-rex",set:"wow2",name:"Captain Rex",type:"figure",p:"hb-3574db7175",same:"mf5:captain-rex"},
+{id:"wow2:chewbacca-blue-hologram",set:"wow2",name:"Chewbacca",detail:"blue hologram",type:"figure",p:"hb-d6a7cb4d41"},
+{id:"wow2:elite-praetorian-guard-whip",set:"wow2",name:"Elite Praetorian Guard",detail:"whip",type:"figure",p:"hb-b48ff49f3d"},
+{id:"wow2:jarek-yeager",set:"wow2",name:"Jarek Yeager",type:"figure",p:"hb-714f582dbb"},
+{id:"wow2:jyn-erso-blue-hologram",set:"wow2",name:"Jyn Erso",detail:"blue hologram",type:"figure",p:"hb-13eefd930a"},
+{id:"wow2:l3-37-green-hologram",set:"wow2",name:"L3-37",detail:"green hologram",type:"figure",p:"hb-46a57043ed"},
+{id:"wow2:stormtrooper-mimban-black-hologram",set:"wow2",name:"Stormtrooper",detail:"Mimban, black hologram",type:"figure",p:"hb-40b608e080"},
+{id:"wow2:obi-wan-kenobi",set:"wow2",name:"Obi-Wan Kenobi",type:"figure",p:"hb-b54c5d9dae",same:"fp2:2-34"},
+{id:"wow2:r5-d4",set:"wow2",name:"R5-D4",type:"figure",p:"hb-011dea7560"},
+{id:"wow2:rey-blaster",set:"wow2",name:"Rey",detail:"blaster",type:"figure",p:"hb-374dd580da"},
+{id:"wow2:supreme-leader-snoke-red-hologram",set:"wow2",name:"Supreme Leader Snoke",detail:"red hologram",type:"figure",p:"hb-228a33b99d"},
+{id:"wow2:wicket-w-warrick",set:"wow2",name:"Wicket W. Warrick",type:"figure",p:"hb-50c7c8f453",same:"fp3:3-32"},
+{id:"wow3:admiral-ackbar-green-hologram",set:"wow3",name:"Admiral Ackbar",detail:"green hologram",type:"figure",p:"hb-60ea9bf9db"},
+{id:"wow3:emperor-s-royal-guard-red-hologram",set:"wow3",name:"Emperor's Royal Guard",detail:"red hologram",type:"figure",p:"hb-977bd6a29e"},
+{id:"wow3:first-order-executioner",set:"wow3",name:"First Order Executioner",type:"figure",p:"hb-fe4b746f3d"},
+{id:"wow3:first-order-flametrooper-red-hologram",set:"wow3",name:"First Order Flametrooper",detail:"red hologram",type:"figure",p:"hb-ba498dd9be"},
+{id:"wow3:first-order-tie-pilot-black-hologram",set:"wow3",name:"First Order TIE Pilot",detail:"black hologram",type:"figure",p:"hb-e4b705c0e9"},
+{id:"wow3:jar-jar-binks",set:"wow3",name:"Jar Jar Binks",type:"figure",p:"hb-3a66a6b940"},
+{id:"wow3:kaz-xiono",set:"wow3",name:"Kaz Xiono",type:"figure",p:"hb-6497331776",pn:"Another figure partly covers this one in the source photo."},
+{id:"wow3:kit-fisto-green-hologram",set:"wow3",name:"Kit Fisto",detail:"green hologram",type:"figure",p:"hb-82d1d781b6"},
+{id:"wow3:luke-skywalker-jedi-knight",set:"wow3",name:"Luke Skywalker",detail:"Jedi Knight",type:"figure",p:"hb-73e914852c"},
+{id:"wow3:maz-kanata",set:"wow3",name:"Maz Kanata",type:"figure",p:"hb-16b6d33cdb",same:"mf5:maz-kanata"},
+{id:"wow3:queen-amidala",set:"wow3",name:"Queen Amidala",type:"figure",p:"hb-0b43892613"},
+{id:"wow3:resistance-tech-rose-blue-hologram",set:"wow3",name:"Resistance Tech Rose",detail:"blue hologram",type:"figure",p:"hb-c320bd71b8"},
+{id:"wow3:shoretrooper",set:"wow3",name:"Shoretrooper",type:"figure",p:"hb-644e77f8c6",same:"mf5:shoretrooper"},
+{id:"wow3:super-battle-droid",set:"wow3",name:"Super Battle Droid",type:"figure",p:"hb-30d8ac985d",same:"mf5:super-battle-droid"},
+{id:"wow3:torra-doza",set:"wow3",name:"Torra Doza",type:"figure",p:"hb-4306331675"},
+{id:"wow3:wedge-antilles-blue-hologram",set:"wow3",name:"Wedge Antilles",detail:"blue hologram",type:"figure",p:"hb-9450399afa"},
+{id:"wow4:bucket-r1-j5-green-hologram",set:"wow4",name:"Bucket (R1-J5)",detail:"green hologram",type:"figure",p:"hb-523ced27c9"},
+{id:"wow4:captain-phasma-black-hologram",set:"wow4",name:"Captain Phasma",detail:"black hologram",type:"figure",p:"hb-5832b073c3"},
+{id:"wow4:d-0",set:"wow4",name:"D-0",type:"figure",p:"hb-34f9c6ca45"},
+{id:"wow4:elite-praetorian-guard-red-hologram",set:"wow4",name:"Elite Praetorian Guard",detail:"red hologram",type:"figure",p:"hb-8f9bf46ba2"},
+{id:"wow4:general-leia-organa",set:"wow4",name:"General Leia Organa",type:"figure",p:"hb-27de146edb",same:"mf3:general-leia-organa"},
+{id:"wow4:jannah",set:"wow4",name:"Jannah",type:"figure",p:"hb-5e6e685289"},
+{id:"wow4:jarek-yeager-green-hologram",set:"wow4",name:"Jarek Yeager",detail:"green hologram",type:"figure",p:"hb-225c096054"},
+{id:"wow4:klaud",set:"wow4",name:"Klaud",type:"figure",p:"hb-9ec543af6a"},
+{id:"wow4:kragan-gorr-black-hologram",set:"wow4",name:"Kragan Gorr",detail:"black hologram",type:"figure",p:"hb-0d34a31554"},
+{id:"wow4:kylo-ren-red-hologram",set:"wow4",name:"Kylo Ren",detail:"red hologram",type:"figure",p:"hb-9fcd4b38bf"},
+{id:"wow4:luke-skywalker-white-robes",set:"wow4",name:"Luke Skywalker",detail:"white robes",type:"figure",p:"hb-5953071ec7",same:"mf6:luke-skywalker-white-robes"},
+{id:"wow4:mace-windu-purple-hologram",set:"wow4",name:"Mace Windu",detail:"purple hologram",type:"figure",p:"hb-6c66bd8a6b"},
+{id:"wow4:poe-dameron-x-wing-pilot",set:"wow4",name:"Poe Dameron",detail:"X-Wing pilot",type:"figure",p:"hb-2b93f1146d",same:"mfv:poe-dameron-tie-silencer-vs-x-wing-set"},
+{id:"wow4:rey-jedi-training",set:"wow4",name:"Rey",detail:"Jedi training",type:"figure",p:"hb-a7f4d181c8",same:"mf6:rey-jedi-training"},
+{id:"wow4:sabine-wren-purple-hologram",set:"wow4",name:"Sabine Wren",detail:"purple hologram",type:"figure",p:"hb-3bdef7531c"},
+{id:"wow4:sith-trooper",set:"wow4",name:"Sith Trooper",type:"figure",p:"hb-5f61d4e5e0"},
+{id:"ac18:yoda-green-hologram",set:"ac18",name:"Yoda",detail:"green hologram",type:"figure",p:"hb-7a47b825df",same:"wow1:yoda-green-hologram"},
+{id:"ac18:maz-kanata-blue-hologram",set:"ac18",name:"Maz Kanata",detail:"blue hologram",type:"figure",p:"hb-7bd9918c9f"},
+{id:"ac18:obi-wan-kenobi-blue-hologram",set:"ac18",name:"Obi-Wan Kenobi",detail:"blue hologram",type:"figure",p:"hb-1cd2e80539",same:"fp3:3-5"},
+{id:"ac18:r2-d2-blue-hologram",set:"ac18",name:"R2-D2",detail:"blue hologram",type:"figure",p:"hb-2b6b57d7f3"},
+{id:"ac18:luke-skywalker-green-hologram",set:"ac18",name:"Luke Skywalker",detail:"green hologram",type:"figure",p:"hb-f4bb577b1f"},
+{id:"ac18:emperor-palpatine-red-hologram",set:"ac18",name:"Emperor Palpatine",detail:"red hologram",type:"figure",p:"hb-e3cbc28863",same:"fp2:2-5"},
+{id:"ac18:chewbacca-vandor-1-santa-hat",set:"ac18",name:"Chewbacca",detail:"Vandor-1, Santa hat",type:"figure",p:"hb-306543f0ce"},
+{id:"ac18:porg-santa-hat",set:"ac18",name:"Porg",detail:"Santa hat",type:"figure",p:"hb-acbbcd3891"},
+{id:"ac18:sandtrooper-santa-hat",set:"ac18",name:"Sandtrooper",detail:"Santa hat",type:"figure",p:"hb-c14aaa9727"},
+{id:"ac18:darth-vader-snowy-boots",set:"ac18",name:"Darth Vader",detail:"snowy boots",type:"figure",p:"hb-5c6a64d79e"},
+{id:"ac18:c-3po-santa-hat",set:"ac18",name:"C-3PO",detail:"Santa hat",type:"figure",p:"hb-f9945e4517"},
+{id:"ac18:finn-fn-2187",set:"ac18",name:"Finn",detail:"FN-2187",type:"figure",p:"hb-cd858f74f9",same:"mf2:finn"},
+{id:"ac18:boba-fett-prototype-armour",set:"ac18",name:"Boba Fett",detail:"prototype armour",type:"figure",p:"hb-cea375b351",same:"fp2:2-27"},
+{id:"ac18:clone-commander-cody",set:"ac18",name:"Clone Commander Cody",type:"figure",p:"hb-e6fb4898cb",same:"mf3:clone-commander-cody"},
+{id:"ac18:sabine-wren",set:"ac18",name:"Sabine Wren",type:"figure",p:"hb-0e7bac6f8e",same:"mf6:sabine-wren"},
+{id:"ac18:r2-a6",set:"ac18",name:"R2-A6",type:"figure",p:"hb-6048e0a571",pn:"Reviews call this droid R2-A6. HappyBeeps calls it R2-N3."},
+{id:"ac18:lando-calrissian",set:"ac18",name:"Lando Calrissian",type:"figure",p:"hb-d5f8a55e83",same:"mf4:lando-calrissian"},
+{id:"ac18:princess-leia-organa",set:"ac18",name:"Princess Leia Organa",type:"figure",p:"hb-07cb53ad28",pn:"A review of the opened calendar shows this figure. HappyBeeps lists Cad Bane instead.",same:"fp2:2-39"},
+{id:"ac18:wicket-w-warrick",set:"ac18",name:"Wicket W. Warrick",type:"figure",p:"hb-50c7c8f453",same:"fp3:3-32"},
+{id:"ac18:rey",set:"ac18",name:"Rey",type:"figure",p:"hb-1aabc28a56",same:"mf2:rey"},
+{id:"ac18:han-solo-hoth",set:"ac18",name:"Han Solo",detail:"Hoth",type:"figure",p:"hb-7e89cd0f09",same:"fp4:han-solo-hoth"},
+{id:"ac18:bb-8",set:"ac18",name:"BB-8",type:"figure",p:"hb-04bc366630"},
+{id:"ac18:supreme-leader-snoke",set:"ac18",name:"Supreme Leader Snoke",type:"figure",p:"hb-426cee22e5"},
+{id:"ac18:kylo-ren",set:"ac18",name:"Kylo Ren",type:"figure",p:"hb-345a0b1e96",same:"mf2:kylo-ren"},
+{id:"ac19:admiral-ackbar",set:"ac19",name:"Admiral Ackbar",type:"figure",p:"hb-1bce425ef3"},
+{id:"ac19:at-at-commander-black-hologram",set:"ac19",name:"AT-AT Commander",detail:"black hologram",type:"figure",p:"hb-ebaf2942da"},
+{id:"ac19:bb-8-santa-hat",set:"ac19",name:"BB-8",detail:"Santa hat",type:"figure",p:"hb-6e30c655ce"},
+{id:"ac19:bb-9e-red-hologram",set:"ac19",name:"BB-9E",detail:"red hologram",type:"figure",p:"hb-8eb3273242"},
+{id:"ac19:boba-fett-santa-hat",set:"ac19",name:"Boba Fett",detail:"Santa hat",type:"figure",p:"hb-0eedbdb39f"},
+{id:"ac19:c-3po",set:"ac19",name:"C-3PO",type:"figure",p:"hb-0df7d0c212",same:"fp1:1-38"},
+{id:"ac19:chewbacca-vandor-1",set:"ac19",name:"Chewbacca",detail:"Vandor-1",type:"figure",p:"hb-1703a9d41b",same:"mf4:chewbacca-vandor-1"},
+{id:"ac19:darth-vader-lightsaber",set:"ac19",name:"Darth Vader",detail:"lightsaber",type:"figure",p:"hb-260e48e78d"},
+{id:"ac19:enfys-nest-blue-hologram",set:"ac19",name:"Enfys Nest",detail:"blue hologram",type:"figure",p:"hb-39d87db3a5"},
+{id:"ac19:finn-jacket",set:"ac19",name:"Finn",detail:"jacket",type:"figure",p:"hb-1cbf9b00c6"},
+{id:"ac19:first-order-flametrooper",set:"ac19",name:"First Order Flametrooper",type:"figure",p:"hb-bbed87f4a9",same:"mf6:first-order-flametrooper"},
+{id:"ac19:han-solo",set:"ac19",name:"Han Solo",type:"figure",p:"hb-fafc105fac",same:"mf5:han-solo"},
+{id:"ac19:jar-jar-binks-green-hologram",set:"ac19",name:"Jar Jar Binks",detail:"green hologram",type:"figure",p:"hb-1a2de3083a"},
+{id:"ac19:kylo-ren",set:"ac19",name:"Kylo Ren",type:"figure",p:"hb-de3f31758d"},
+{id:"ac19:luke-skywalker-blue-hologram",set:"ac19",name:"Luke Skywalker",detail:"blue hologram",type:"figure",p:"hb-0a41d90e43"},
+{id:"ac19:poe-dameron-jacket",set:"ac19",name:"Poe Dameron",detail:"jacket",type:"figure",p:"hb-4699e0c707"},
+{id:"ac19:porg",set:"ac19",name:"Porg",type:"figure",p:"hb-aeec67e958",same:"mf6:porg"},
+{id:"ac19:princess-leia",set:"ac19",name:"Princess Leia",type:"figure",p:"hb-07cb53ad28",same:"fp2:2-39"},
+{id:"ac19:r2-d2-santa-hat",set:"ac19",name:"R2-D2",detail:"Santa hat",type:"figure",p:"hb-d199c63966"},
+{id:"ac19:rey",set:"ac19",name:"Rey",type:"figure",p:"hb-6f9a7a6f11"},
+{id:"ac19:sith-trooper",set:"ac19",name:"Sith Trooper",type:"figure",p:"hb-5f61d4e5e0",same:"wow4:sith-trooper"},
+{id:"ac19:snowtrooper",set:"ac19",name:"Snowtrooper",type:"figure",p:"hb-e0f3f5b727",same:"fp1:1-46"},
+{id:"ac19:wicket-w-warrick-santa-hat",set:"ac19",name:"Wicket W. Warrick",detail:"Santa hat",type:"figure",p:"hb-dd9d4fa05f"},
+{id:"ac19:yoda-green-hologram",set:"ac19",name:"Yoda",detail:"green hologram",type:"figure",p:"hb-7d1101e6b5"},
+{id:"ac25:bb-8",set:"ac25",name:"BB-8",type:"figure",p:"hb-04bc366630",same:"ac18:bb-8"},
+{id:"ac25:boba-fett",set:"ac25",name:"Boba Fett",type:"figure",p:"hb-fd7e2b9675",same:"fp1:1-32"},
+{id:"ac25:c-3po",set:"ac25",name:"C-3PO",type:"figure",p:"hb-0df7d0c212",same:"fp1:1-38"},
+{id:"ac25:chewbacca",set:"ac25",name:"Chewbacca",type:"figure",p:"hb-1ddf77b28a",same:"tins:chewbacca-light-brown-yoda-tin"},
+{id:"ac25:darth-vader",set:"ac25",name:"Darth Vader",type:"figure",p:"hb-260e48e78d",same:"ac19:darth-vader-lightsaber"},
+{id:"ac25:finn",set:"ac25",name:"Finn",type:"figure",p:"hb-1cbf9b00c6",same:"ac19:finn-jacket"},
+{id:"ac25:princess-leia",set:"ac25",name:"General Leia Organa",detail:"purple hologram",type:"figure",q:"hb-678ea690e3",pn:"The Hasbro product photo shows this in a smoky purple. The available close-up shows a blue release."},
+{id:"ac25:grogu",set:"ac25",name:"Grogu",type:"figure",p:"hb-708eba3e9d"},
+{id:"ac25:han-solo-hoth-hologram",set:"ac25",name:"Han Solo",detail:"blue hologram",type:"figure",p:"x-hanhoth25",pn:"Cropped from the Hasbro product photo, so it is small."},
+{id:"ac25:kylo-ren",set:"ac25",name:"Kylo Ren",type:"figure",p:"hb-345a0b1e96",same:"mf2:kylo-ren"},
+{id:"ac25:obi-wan-kenobi",set:"ac25",name:"Obi-Wan Kenobi",detail:"blue hologram",type:"figure",p:"hb-1cd2e80539",same:"fp3:3-5"},
+{id:"ac25:r2-d2",set:"ac25",name:"R2-D2",detail:"blue hologram",type:"figure",p:"hb-2b6b57d7f3",same:"ac18:r2-d2-blue-hologram"},
+{id:"ac25:rey",set:"ac25",name:"Rey",type:"figure",p:"hb-6f9a7a6f11",same:"ac19:rey"},
+{id:"ac25:sandtrooper",set:"ac25",name:"Sandtrooper",type:"figure",p:"hb-e017200641",same:"fp1:1-1"},
+{id:"ac25:snowtrooper",set:"ac25",name:"Snowtrooper",type:"figure",p:"hb-e0f3f5b727",same:"fp1:1-46"},
+{id:"ac25:the-mandalorian",set:"ac25",name:"The Mandalorian",type:"figure",p:"hb-a9adc1f43c"},
+{id:"ac25:wedge-antilles",set:"ac25",name:"Wedge Antilles",type:"figure",p:"hb-54f89c7813",same:"fp3:3-39"},
+{id:"ac25:yoda",set:"ac25",name:"Yoda",detail:"green hologram",type:"figure",p:"hb-7d1101e6b5",same:"ac19:yoda-green-hologram"},
+{id:"ac25:wampa-creature",set:"ac25",name:"Wampa",detail:"creature",type:"figure",p:"hb-f6c365e816"},
+{id:"ac25:at-at",set:"ac25",name:"AT-AT",type:"vehicle",p:"hb-0c1357d0ec"},
+{id:"ac25:snowspeeder",set:"ac25",name:"Snowspeeder",type:"vehicle",p:"hb-9a2a07c0f6",pn:"The top of the passenger is cut off in the source photo."},
+{id:"ac25:millennium-falcon",set:"ac25",name:"Millennium Falcon",type:"vehicle",p:"hb-c7dabd3627",pn:"The top of the passenger is cut off in the source photo."},
+{id:"ac25:mandalorian-n-1-fighter",set:"ac25",name:"Mandalorian N-1 Fighter",type:"vehicle",p:"hb-dac2fe3c9e"},
+{id:"ac25:1-4-fd-p-tower-defense-cannon",set:"ac25",name:"1.4 FD P-Tower Defense Cannon",type:"vehicle",p:"hb-6ed759cc46"},
+{id:"mfp:blind-bag-series-1-2-figures",set:"mfp",name:"Blind Bag, Series 1",detail:"2 figures",type:"product",p:"hb-e817249c23"},
+{id:"mfp:blind-bag-series-2-2-figures",set:"mfp",name:"Blind Bag, Series 2",detail:"2 figures",type:"product",p:"hb-a1bcc9fe80"},
+{id:"mfp:blind-bag-series-3-2-figures",set:"mfp",name:"Blind Bag, Series 3",detail:"2 figures",type:"product",p:"hb-00380c5134"},
+{id:"mfp:blind-bag-series-4-2-figures",set:"mfp",name:"Blind Bag, Series 4",detail:"2 figures",type:"product",p:"hb-2ace4ce9d8"},
+{id:"mfp:blind-bag-series-5-2-figures",set:"mfp",name:"Blind Bag, Series 5",detail:"2 figures",type:"product",p:"hb-76fb620e68"},
+{id:"mfp:at-at-with-at-at-commander",set:"mfp",name:"AT-AT with AT-AT Commander",type:"product",p:"hb-1e3a0b4602"},
+{id:"mfp:rey-s-speeder-with-rey",set:"mfp",name:"Rey's Speeder with Rey",type:"product",p:"hb-d198f3b196"},
+{id:"mfp:snowspeeder-with-luke-skywalker",set:"mfp",name:"Snowspeeder with Luke Skywalker",type:"product",p:"hb-88a185e83f"},
+{id:"mfp:millennium-falcon-vs-tie-fighter",set:"mfp",name:"Millennium Falcon vs. TIE Fighter",type:"product",p:"hb-05b13a6554"},
+{id:"mfp:tie-silencer-vs-x-wing-fighter",set:"mfp",name:"TIE Silencer vs. X-Wing Fighter",type:"product",p:"hb-1ebad2f2fd"},
+{id:"mfp:wow-series-1-lightsaber-4-figures-sticker-sheet",set:"mfp",name:"WOW! Series 1 lightsaber",detail:"4 figures, sticker sheet",type:"product",p:"hb-2badecee88"},
+{id:"mfp:wow-series-2-lightsaber-4-figures-sticker-sheet",set:"mfp",name:"WOW! Series 2 lightsaber",detail:"4 figures, sticker sheet",type:"product",p:"hb-4d11f6ad95"},
+{id:"mfp:advent-calendar-2018-24-figures-7-stickers",set:"mfp",name:"Advent Calendar 2018",detail:"24 figures, 7 stickers",type:"product",p:"hb-4960d5ae00"},
+{id:"mfp:advent-calendar-2019-24-figures-7-stickers",set:"mfp",name:"Advent Calendar 2019",detail:"24 figures, 7 stickers",type:"product",p:"hb-44014b821c"},
+{id:"mfp:advent-calendar-2025-18-figures-6-vehicles-and-creatures",set:"mfp",name:"Advent Calendar 2025",detail:"18 figures, 6 vehicles and creatures",type:"product",p:"hb-605516e5e4"},
+{id:"mfp:blind-bag-series-6-2-figures",set:"mfp",name:"Blind Bag, Series 6",detail:"2 figures",type:"product",p:"hb-451985637a"},
+{id:"mfp:wow-series-3-lightsaber-4-figures-sticker-sheet",set:"mfp",name:"WOW! Series 3 lightsaber",detail:"4 figures, sticker sheet",type:"product",p:"hb-8b6a4321d9"},
+{id:"mfp:wow-series-4-lightsaber-4-figures-sticker-sheet",set:"mfp",name:"WOW! Series 4 lightsaber",detail:"4 figures, sticker sheet",type:"product",p:"hb-4dab0d152f"}];
+const PHOTOS={
+"ck-pk-battle-on-geonosis":{by:"Coleka",url:"https://thumbs.coleka.com/media/item/202003/13/star-wars-fighter-pods-pack-battle-on-geonosis_250x250.webp"},
+"ck-s4-39":{by:"Coleka",url:"https://thumbs.coleka.com/media/item/202003/13/star-wars-fighter-pods-serie-4-obi-wan-kenobi-slave-i-39_250x250.webp"},
+"crop-spinfire":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/51dEgdLfzyL._UF10001000_QL80_.jpg"},
+"hb-00380c5134":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Star-Wars-Micro-Force-Series-3-Mystery-Pack_96464635-c887-4da0-b21a-c3_XwRcIci.webp"},
+"hb-0063296b0f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_5_ILRVTdd.webp",page:"https://www.happybeeps.net/item/toy/darth-vader-hologram-series-3-star-wars-fighter-pods-blind-bags-24824/"},
+"hb-006329c751":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_91.webp",page:"https://www.happybeeps.net/item/toy/mace-windu-hologram-series-3-star-wars-fighter-pods-blind-bags-24819/"},
+"hb-011dea7560":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_224226.png",page:"https://www.happybeeps.net/item/toy/r5-d4-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25051/"},
+"hb-04bc366630":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_070553.png",page:"https://www.happybeeps.net/item/toy/bb-8-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25001/"},
+"hb-0533982222":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_101949.png",page:"https://www.happybeeps.net/item/toy/ahsoka-tano-hologram-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25058/"},
+"hb-05b13a6554":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/912hf7e3mnL._AC_SL1500_.jpg"},
+"hb-05f3535493":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_070951.png",page:"https://www.happybeeps.net/item/toy/qui-gon-jinn-sith-infiltrator-star-wars-fighter-pods-vehicle-8-pack-24732/"},
+"hb-076a714867":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_70.webp",page:"https://www.happybeeps.net/item/toy/han-solo-millennium-falcon-star-wars-fighter-pods-vehicle-12-pack-24742/"},
+"hb-07cb53ad28":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T204223.913.webp",page:"https://www.happybeeps.net/item/toy/princess-leia-x-wing-fighter-star-wars-fighter-pods-vehicle-8-pack-24806/"},
+"hb-0830a2c805":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_064803.png",page:"https://www.happybeeps.net/item/toy/boba-fett-hologram-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25013/"},
+"hb-097b0cf64f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_58.webp",page:"https://www.happybeeps.net/item/toy/shadow-guard-series-2-star-wars-fighter-pods-blind-bags-24785/"},
+"hb-09e8a69f86":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_164619.png",page:"https://www.happybeeps.net/item/toy/moloch-series-4-star-wars-fighter-pods-micro-force-blind-bags-24938/"},
+"hb-0a41d90e43":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_140846.png",page:"https://www.happybeeps.net/item/toy/luke-skywalker-hologram-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25042/"},
+"hb-0a67bb822a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_47.webp",page:"https://www.happybeeps.net/item/toy/clone-commander-cody-hologram-series-3-star-wars-fighter-pods-blind-bags-24826/"},
+"hb-0ab196f239":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/star-wars-fighter-pods-serie-2-darth-vader-imperial-shuttle-exclusive-36-001.webp",page:"https://www.happybeeps.net/item/toy/darth-vader-imperial-shuttle-star-wars-fighter-pods-vehicle-8-pack-24803/"},
+"hb-0ae31a1873":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_041345.png",page:"https://www.happybeeps.net/item/toy/clone-commander-sinker-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24756/"},
+"hb-0b43892613":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_223126.png",page:"https://www.happybeeps.net/item/toy/queen-amidala-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25069/"},
+"hb-0b43feb685":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l500_1_GasliwQ.webp",page:"https://www.happybeeps.net/item/toy/jabba-the-hutt-hologram-series-3-star-wars-fighter-pods-blind-bags-24823/"},
+"hb-0b4ebc9545":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T210225.796.webp",page:"https://www.happybeeps.net/item/toy/sandtrooper-commander-series-2-star-wars-fighter-pods-blind-bags-24786/"},
+"hb-0c1357d0ec":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133419.png",page:"https://www.happybeeps.net/item/toy/at-at-star-wars-advent-calendar-2025-star-wars-fighter-pods-micro-force-advent-calendar-mf-25083/"},
+"hb-0d34a31554":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222710.png",page:"https://www.happybeeps.net/item/toy/kragan-gorr-hologram-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25061/"},
+"hb-0d4308583d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l500_2_2NCF695.webp",page:"https://www.happybeeps.net/item/toy/luke-skywalker-hologram-series-3-star-wars-fighter-pods-blind-bags-24818/"},
+"hb-0d578fcdcc":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l500_3_4PV8Ag1.webp",page:"https://www.happybeeps.net/item/toy/r7-d4-series-3-star-wars-fighter-pods-blind-bags-24843/"},
+"hb-0df7d0c212":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_070558.png",page:"https://www.happybeeps.net/item/toy/c-3po-millennium-falcon-star-wars-fighter-pods-vehicle-8-pack-24730/"},
+"hb-0e7bac6f8e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_181714_zbp7mSu.png",page:"https://www.happybeeps.net/item/toy/sabine-wren-series-6-star-wars-fighter-pods-micro-force-blind-bags-24961/"},
+"hb-0eedbdb39f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095328.png",page:"https://www.happybeeps.net/item/toy/boba-fett-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25035/"},
+"hb-0ff5d19f82":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/star-wars-fighter-pods-pack-sith-infiltrator-38584.webp"},
+"hb-10ed21326a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_224232_WDRfxdv.png",page:"https://www.happybeeps.net/item/toy/bb-9e-black-hologram-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25050/"},
+"hb-12ffc3da0f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_111542.png"},
+"hb-1332b80ca9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/star-wars-fighter-pods-pack-millennium-falcon.webp"},
+"hb-13eefd930a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_224209.png",page:"https://www.happybeeps.net/item/toy/jyn-erso-hologram-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25057/"},
+"hb-146040bb51":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T210457.627.webp",page:"https://www.happybeeps.net/item/toy/savage-opress-series-3-star-wars-fighter-pods-blind-bags-24838/"},
+"hb-16b6d33cdb":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_164246.png",page:"https://www.happybeeps.net/item/toy/maz-kanata-series-5-star-wars-fighter-pods-micro-force-blind-bags-24949/"},
+"hb-1703a9d41b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_145443.png",page:"https://www.happybeeps.net/item/toy/chewbacca-vandor-series-4-star-wars-fighter-pods-micro-force-blind-bags-24934/"},
+"hb-176d5f9fc7":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_34.webp",page:"https://www.happybeeps.net/item/toy/clone-trooper-commander-series-2-star-wars-fighter-pods-blind-bags-24790/"},
+"hb-1794fd8648":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_35.webp",page:"https://www.happybeeps.net/item/toy/clone-pilot-goji-series-2-star-wars-fighter-pods-blind-bags-24791/"},
+"hb-18c9713049":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_144048.png",page:"https://www.happybeeps.net/item/toy/captain-phasma-series-5-star-wars-fighter-pods-micro-force-blind-bags-24942/"},
+"hb-18ca6d39b4":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T204301.254.webp",page:"https://www.happybeeps.net/item/toy/princess-leia-hologram-series-3-star-wars-fighter-pods-blind-bags-24828/"},
+"hb-19a73b482f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T215749.124.webp",page:"https://www.happybeeps.net/item/toy/yoda-hologram-series-4-star-wars-fighter-pods-blind-bags-24863/"},
+"hb-19e9ed453e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l500_5_usqKjqm.webp",page:"https://www.happybeeps.net/item/toy/yoda-hologram-series-3-star-wars-fighter-pods-blind-bags-24825/"},
+"hb-1a2de3083a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095347.png",page:"https://www.happybeeps.net/item/toy/jar-jar-binks-hologram-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25040/"},
+"hb-1a930f0d45":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_214806.png",page:"https://www.happybeeps.net/item/toy/snowtrooper-1-series-1-star-wars-fighter-pods-blind-bags-24709/"},
+"hb-1aabc28a56":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_165332.png",page:"https://www.happybeeps.net/item/toy/rey-series-2-star-wars-fighter-pods-micro-force-blind-bags-24922/"},
+"hb-1b557e13a9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_000158.png",page:"https://www.happybeeps.net/item/toy/hailfire-droid-hailfire-droid-star-wars-fighter-pods-launcher-pack-24901/"},
+"hb-1b58359579":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_74.webp",page:"https://www.happybeeps.net/item/toy/jango-fett-blind-pack-exclusive-series-4-star-wars-fighter-pods-blind-bags-24889/"},
+"hb-1bce425ef3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095342.png",page:"https://www.happybeeps.net/item/toy/admiral-ackbar-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25041/"},
+"hb-1c509fd8ab":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_161746.png",page:"https://www.happybeeps.net/item/toy/emperor-palptine-hologram-yoda-star-wars-fighter-pods-special-edition-tin-24909/"},
+"hb-1cbf9b00c6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095322.png",page:"https://www.happybeeps.net/item/toy/finn-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25034/"},
+"hb-1cd2e80539":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_96.webp",page:"https://www.happybeeps.net/item/toy/obi-wan-hologram-series-3-star-wars-fighter-pods-blind-bags-24822/"},
+"hb-1dafd86b95":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_99.webp",page:"https://www.happybeeps.net/item/toy/padme-amidala-geonosis-arena-battle-star-wars-fighter-pods-battlepacks-24895/"},
+"hb-1ddf77b28a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_145550.png",page:"https://www.happybeeps.net/item/toy/chewbacca-yoda-star-wars-fighter-pods-special-edition-tin-24906/"},
+"hb-1e3a0b4602":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/91bhNm4ZohL._AC_SX679_.jpg"},
+"hb-1e62c0a30a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_000027.png",page:"https://www.happybeeps.net/item/toy/geonosis-starfighter-geonosian-starfighter-star-wars-fighter-pods-vehicle-8-pack-24915/"},
+"hb-1ebad2f2fd":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/f4186a93-76bc-44b9-b715-535ac1e57c39_1.c18fc865eea8c2f9edd3f883e276bf83.webp"},
+"hb-1f1e93d933":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_201528.png"},
+"hb-1f78084afb":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_1_RENFw1n.webp",page:"https://www.happybeeps.net/item/toy/aalya-secura-hologram-series-2-star-wars-fighter-pods-blind-bags-24729/"},
+"hb-20e52c444e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_36.webp",page:"https://www.happybeeps.net/item/toy/clone-pilot-2-republic-drop-ship-star-wars-fighter-pods-vehicle-12-pack-24810/"},
+"hb-21156263a0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_22_njB3r33.webp",page:"https://www.happybeeps.net/item/toy/boba-fett-series-1-star-wars-fighter-pods-blind-bags-24715/"},
+"hb-225c096054":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_054110.png",page:"https://www.happybeeps.net/item/toy/jarek-yeager-hologram-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25065/"},
+"hb-228a33b99d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_223649.png",page:"https://www.happybeeps.net/item/toy/supreme-leader-snoke-hologram-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25059/"},
+"hb-2294b73578":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_181131.png",page:"https://www.happybeeps.net/item/toy/snowspeeder-star-wars-fighter-pods-micro-force-vehicle-24973/"},
+"hb-245e1ebd4f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_82.webp",page:"https://www.happybeeps.net/item/toy/luke-skywalker-series-4-star-wars-fighter-pods-blind-bags-24883/"},
+"hb-24b9e98a47":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_55.webp",page:"https://www.happybeeps.net/item/toy/darth-maul-naboo-starfighter-star-wars-fighter-pods-vehicle-8-pack-24851/"},
+"hb-257166d24a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_43.webp",page:"https://www.happybeeps.net/item/toy/clone-trooper-hologram-series-4-star-wars-fighter-pods-blind-bags-24868/"},
+"hb-2572a844ff":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_170435.png",page:"https://www.happybeeps.net/item/toy/at-at-commander-at-at-star-wars-fighter-pods-micro-force-vehicle-24970/"},
+"hb-2595f06171":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_142459.png",page:"https://www.happybeeps.net/item/toy/grand-moff-tarkin-imperial-shuttle-star-wars-fighter-pods-vehicle-8-pack-24804/"},
+"hb-25c48b07d7":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l500_g5CW6sj.webp",page:"https://www.happybeeps.net/item/toy/anakin-skywalker-hologram-series-3-star-wars-fighter-pods-blind-bags-24827/"},
+"hb-260e48e78d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_132646.png",page:"https://www.happybeeps.net/item/toy/darth-vader-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25079/"},
+"hb-268fcb8d16":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T215621.373.webp",page:"https://www.happybeeps.net/item/toy/yoda-hologram-series-2-star-wars-fighter-pods-blind-bags-24710/"},
+"hb-2704f71486":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_041209.png",page:"https://www.happybeeps.net/item/toy/darth-maul-metallic-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24750/"},
+"hb-276ea0961b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_222526.png",page:"https://www.happybeeps.net/item/toy/obi-wan-kenobi-series-1-star-wars-fighter-pods-blind-bags-24726/"},
+"hb-27de146edb":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222105.png",page:"https://www.happybeeps.net/item/toy/general-leia-organa-series-3-star-wars-fighter-pods-micro-force-blind-bags-24928/"},
+"hb-27e0c2177e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_170822.png",page:"https://www.happybeeps.net/item/toy/destroyer-droid-hologram-series-6-star-wars-fighter-pods-micro-force-blind-bags-24954/"},
+"hb-285c83824a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_222107.png",page:"https://www.happybeeps.net/item/toy/ziro-the-hutt-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24749/"},
+"hb-29c16c5a4d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_092459.png",page:"https://www.happybeeps.net/item/toy/padme-amidala-series-1-star-wars-fighter-pods-blind-bags-24712/"},
+"hb-29fadfa7c2":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_222145.png",page:"https://www.happybeeps.net/item/toy/phase-2-clone-trooper-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24758/"},
+"hb-2ace4ce9d8":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Star-Wars-Micro-Force-Series-4-Mystery-Pack_89daedd2-92a8-4d55-afcd-6d_e5Dz3RV.webp"},
+"hb-2b6b57d7f3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_070923.png",page:"https://www.happybeeps.net/item/toy/r2-d2-hologram-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25009/"},
+"hb-2b93f1146d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_174337.png",page:"https://www.happybeeps.net/item/toy/poe-dameron-tie-silencer-vs-x-wing-fighter-star-wars-fighter-pods-micro-force-vehicle-24967/"},
+"hb-2badecee88":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/715rqVoQwBL._AC_SL1500_.jpg"},
+"hb-2d762d08e0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_7_GkWdQf3.webp",page:"https://www.happybeeps.net/item/toy/anakin-skywalker-naboo-starfighter-star-wars-fighter-pods-vehicle-8-pack-24852/"},
+"hb-2e1a91e7e9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_170751.png",page:"https://www.happybeeps.net/item/toy/c-3po-series-6-star-wars-fighter-pods-micro-force-blind-bags-24953/"},
+"hb-306543f0ce":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_070521.png",page:"https://www.happybeeps.net/item/toy/chewbacca-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25003/"},
+"hb-309a1536de":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_070900.png",page:"https://www.happybeeps.net/item/toy/darth-maul-sith-infiltrator-star-wars-fighter-pods-vehicle-8-pack-24731/"},
+"hb-30d8ac985d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_165438.png",page:"https://www.happybeeps.net/item/toy/super-battle-droid-series-5-star-wars-fighter-pods-micro-force-blind-bags-24951/"},
+"hb-3172175800":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_093549.png",page:"https://www.happybeeps.net/item/toy/yoda-blind-pack-exclusive-series-1-star-wars-fighter-pods-blind-bags-24763/"},
+"hb-3211df0c0e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_174413.png",page:"https://www.happybeeps.net/item/toy/kylo-ren-tie-silencer-vs-x-wing-fighter-star-wars-fighter-pods-micro-force-vehicle-24968/"},
+"hb-33f362ca7b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_213802.png",page:"https://www.happybeeps.net/item/toy/jango-fett-series-1-star-wars-fighter-pods-blind-bags-24707/"},
+"hb-340ce84a18":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_165527.png",page:"https://www.happybeeps.net/item/toy/supreme-leader-snoke-hologram-series-3-star-wars-fighter-pods-micro-force-blind-bags-24932/"},
+"hb-342f4a5762":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_145943.png",page:"https://www.happybeeps.net/item/toy/death-trooper-series-2-star-wars-fighter-pods-micro-force-blind-bags-24918/"},
+"hb-345a0b1e96":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_163817.png",page:"https://www.happybeeps.net/item/toy/kylo-ren-series-2-star-wars-fighter-pods-micro-force-blind-bags-24921/"},
+"hb-34a6b978a5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_6_c8daZDM.webp",page:"https://www.happybeeps.net/item/toy/darth-vader-hologram-series-2-star-wars-fighter-pods-blind-bags-24706/"},
+"hb-34f9c6ca45":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222057.png",page:"https://www.happybeeps.net/item/toy/d-0-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25024/"},
+"hb-3574db7175":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_144129.png",page:"https://www.happybeeps.net/item/toy/captain-rex-series-5-star-wars-fighter-pods-micro-force-blind-bags-24943/"},
+"hb-35fb3a705c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_73.webp",page:"https://www.happybeeps.net/item/toy/jango-fett-slave-i-star-wars-fighter-pods-vehicle-8-pack-24897/"},
+"hb-36e198a633":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T211007.894.webp",page:"https://www.happybeeps.net/item/toy/coruscant-guard-series-2-star-wars-fighter-pods-blind-bags-24789/"},
+"hb-374dd580da":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_223628.png",page:"https://www.happybeeps.net/item/toy/rey-blaster-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25049/"},
+"hb-37601e3991":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_77.webp",page:"https://www.happybeeps.net/item/toy/k-3po-series-3-star-wars-fighter-pods-blind-bags-24839/"},
+"hb-3772b80b35":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_24_63R24uS.webp",page:"https://www.happybeeps.net/item/toy/boba-fett-hologram-series-4-star-wars-fighter-pods-blind-bags-24864/"},
+"hb-381be167df":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_071605_rSNBj6c.png",page:"https://www.happybeeps.net/item/toy/snowspeeder-hoth-star-wars-fighter-pods-vehicle-16-pack-24748/"},
+"hb-38cb2f54d5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T212745.863.webp",page:"https://www.happybeeps.net/item/toy/stormtrooper-hologram-series-4-star-wars-fighter-pods-blind-bags-24861/"},
+"hb-38f4e4d86e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/fe64179d5c6640558b3ca368e2e771fblg.webp"},
+"hb-39d87db3a5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095406.png",page:"https://www.happybeeps.net/item/toy/enfys-nest-hologram-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25043/"},
+"hb-3a66a6b940":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_221610.png",page:"https://www.happybeeps.net/item/toy/jar-jar-binks-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25027/"},
+"hb-3bdef7531c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222132.png",page:"https://www.happybeeps.net/item/toy/sabine-wren-hologram-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25022/"},
+"hb-3be01044a9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T210029.108.webp",page:"https://www.happybeeps.net/item/toy/saesee-tiin-series-4-star-wars-fighter-pods-blind-bags-24871/"},
+"hb-3ce917f22f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_30_C0us934.webp",page:"https://www.happybeeps.net/item/toy/captain-typho-series-4-star-wars-fighter-pods-blind-bags-24874/"},
+"hb-3e9720d2d1":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_8_eSH5DsM.webp",page:"https://www.happybeeps.net/item/toy/darth-vader-blind-pack-exclusive-series-1-star-wars-fighter-pods-blind-bags-24714/"},
+"hb-3f25d40c98":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_33.webp",page:"https://www.happybeeps.net/item/toy/chewbacca-hologram-series-4-star-wars-fighter-pods-blind-bags-24866/"},
+"hb-3f9da07e6f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T205852.555.webp",page:"https://www.happybeeps.net/item/toy/republic-commando-blind-pack-exclusive-series-4-star-wars-fighter-pods-blind-bags-24891/"},
+"hb-40303c536e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_150055.png",page:"https://www.happybeeps.net/item/toy/enfys-nest-series-5-star-wars-fighter-pods-micro-force-blind-bags-24945/"},
+"hb-40b608e080":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_053334.png",page:"https://www.happybeeps.net/item/toy/mimban-stormtrooper-hologram-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25060/"},
+"hb-418dce9279":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_071146.png",page:"https://www.happybeeps.net/item/toy/sith-infiltrator-sith-infiltrator-star-wars-fighter-pods-vehicle-8-pack-24739/"},
+"hb-41b08f0db6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_45.webp",page:"https://www.happybeeps.net/item/toy/flametrooper-clone-trooper-blind-pack-exclusive-series-4-star-wars-fighter-pods-blind-bags-24890/"},
+"hb-41ee7426b6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_145642.png",page:"https://www.happybeeps.net/item/toy/chirrut-imwe-series-3-star-wars-fighter-pods-micro-force-blind-bags-24926/"},
+"hb-4259af8153":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_222041.png",page:"https://www.happybeeps.net/item/toy/clone-commander-fox-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24752/"},
+"hb-426cee22e5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_070751.png",page:"https://www.happybeeps.net/item/toy/supreme-leader-snoke-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25004/"},
+"hb-42951bb823":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_105645.png",page:"https://www.happybeeps.net/item/toy/501st-clone-trooper-yoda-star-wars-fighter-pods-special-edition-tin-24907/"},
+"hb-4306331675":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_100751.png",page:"https://www.happybeeps.net/item/toy/torra-doza-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25073/"},
+"hb-43edf828d5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_174356.png",page:"https://www.happybeeps.net/item/toy/tie-silencer-tie-silencer-vs-x-wing-fighter-star-wars-fighter-pods-micro-force-vehicle-24965/"},
+"hb-44014b821c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/STL142813.jpg"},
+"hb-440fca57a1":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_105859.png"},
+"hb-451985637a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_174818.png"},
+"hb-4699e0c707":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095355.png",page:"https://www.happybeeps.net/item/toy/poe-dameron-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25039/"},
+"hb-46a57043ed":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_053439.png",page:"https://www.happybeeps.net/item/toy/l3-37-hologram-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25055/"},
+"hb-47580a229b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_213720_RfnunWw.png",page:"https://www.happybeeps.net/item/toy/millennium-falcon-millennium-falcon-star-wars-fighter-pods-vehicle-12-pack-24817/"},
+"hb-4759ce621f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T210108.728.webp",page:"https://www.happybeeps.net/item/toy/republic-dropship-republic-drop-ship-star-wars-fighter-pods-vehicle-12-pack-24814/"},
+"hb-48d4e38d89":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_67.webp",page:"https://www.happybeeps.net/item/toy/han-in-carbonite-series-1-star-wars-fighter-pods-blind-bags-24766/"},
+"hb-4960d5ae00":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/61S7SRFZiNL._AC_SL1001_.jpg"},
+"hb-49ff302a25":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_171344.png",page:"https://www.happybeeps.net/item/toy/han-solo-millennium-falcon-vs-tie-fighter-star-wars-fighter-pods-micro-force-vehicle-24964/"},
+"hb-4d0e1c1701":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_95.webp",page:"https://www.happybeeps.net/item/toy/obi-wan-kenobi-geonosian-starfighter-star-wars-fighter-pods-vehicle-8-pack-24898/"},
+"hb-4d11f6ad95":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/61s8QfZjJBL._AC_SL1500_.jpg"},
+"hb-4dab0d152f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/71V4wBDeFpL._AC_SL1500_.jpg"},
+"hb-50c7c8f453":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T214959.311.webp",page:"https://www.happybeeps.net/item/toy/wicket-warrick-blind-pack-exclusive-series-3-star-wars-fighter-pods-blind-bags-24849/"},
+"hb-5126aac62e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_101901.png"},
+"hb-523ced27c9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_101404.png",page:"https://www.happybeeps.net/item/toy/bucket-hologram-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25062/"},
+"hb-52c60a2f2c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_92.webp",page:"https://www.happybeeps.net/item/toy/magnaguard-blind-pack-exclusive-series-2-star-wars-fighter-pods-blind-bags-24802/"},
+"hb-52d76798de":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_2_o9WAMBH.webp"},
+"hb-54f89c7813":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133140.png",page:"https://www.happybeeps.net/item/toy/wedge-antilles-x-wing-vs-tie-fighter-star-wars-fighter-pods-vehicle-16-pack-24855/"},
+"hb-5665614fa0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_20_oRkwdcR.webp",page:"https://www.happybeeps.net/item/toy/scout-trooper-blind-pack-exclusive-series-3-star-wars-fighter-pods-blind-bags-24848/"},
+"hb-57e5d1da27":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_39.webp",page:"https://www.happybeeps.net/item/toy/clone-gunner-battle-on-geonosis-star-wars-fighter-pods-battlepacks-24892/"},
+"hb-5830c5142c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_170858.png",page:"https://www.happybeeps.net/item/toy/fn-2187-series-6-star-wars-fighter-pods-micro-force-blind-bags-24956/"},
+"hb-5832b073c3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222113.png",page:"https://www.happybeeps.net/item/toy/captain-phasma-black-hologram-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25023/"},
+"hb-5953071ec7":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222656.png",page:"https://www.happybeeps.net/item/toy/luke-skywalker-series-6-star-wars-fighter-pods-micro-force-blind-bags-24958/"},
+"hb-596e3b4d65":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T205635.945.webp",page:"https://www.happybeeps.net/item/toy/r7-a7-series-4-star-wars-fighter-pods-blind-bags-24880/"},
+"hb-599965d197":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_46.webp",page:"https://www.happybeeps.net/item/toy/clone-trooper-denal-series-2-star-wars-fighter-pods-blind-bags-24792/"},
+"hb-5b5a598eb7":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_000251.png",page:"https://www.happybeeps.net/item/toy/republic-gunship-republic-gunship-star-wars-fighter-pods-launcher-pack-24893/"},
+"hb-5b6a004140":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_070435.png",page:"https://www.happybeeps.net/item/toy/jek-porkins-series-1-star-wars-fighter-pods-blind-bags-24711/"},
+"hb-5c6a64d79e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_140345.png",page:"https://www.happybeeps.net/item/toy/darth-vader-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25080/"},
+"hb-5e6e685289":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_054002.png",page:"https://www.happybeeps.net/item/toy/jannah-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25063/"},
+"hb-5f61d4e5e0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222537.png",page:"https://www.happybeeps.net/item/toy/sith-trooper-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25030/"},
+"hb-6048e0a571":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_071002.png",page:"https://www.happybeeps.net/item/toy/r2-n3-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25010/"},
+"hb-605516e5e4":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/818EY2nRtfL._AC_SL1500_.jpg"},
+"hb-60721e741c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_60.webp",page:"https://www.happybeeps.net/item/toy/general-grievous-series-2-star-wars-fighter-pods-blind-bags-24776/"},
+"hb-60ea9bf9db":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_221541.png",page:"https://www.happybeeps.net/item/toy/admiral-ackbar-hologram-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25021/"},
+"hb-60fdac32b0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_56.webp",page:"https://www.happybeeps.net/item/toy/darth-maul-hologram-series-2-star-wars-fighter-pods-blind-bags-24768/"},
+"hb-61f8bf274f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_14_fyqosHg.webp",page:"https://www.happybeeps.net/item/toy/kamino-arf-trooper-series-3-star-wars-fighter-pods-blind-bags-24841/"},
+"hb-626213863d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_19_VttJyQy.webp",page:"https://www.happybeeps.net/item/toy/biggs-darklighter-series-3-star-wars-fighter-pods-blind-bags-24832/"},
+"hb-6278dcb466":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_214721.png",page:"https://www.happybeeps.net/item/toy/r2-d2-middle-leg-series-1-star-wars-fighter-pods-blind-bags-24760/"},
+"hb-644e77f8c6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_165408.png",page:"https://www.happybeeps.net/item/toy/shoretrooper-series-5-star-wars-fighter-pods-micro-force-blind-bags-24952/"},
+"hb-6497331776":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_101036.png",page:"https://www.happybeeps.net/item/toy/kaz-xiono-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25074/"},
+"hb-64ad7cb408":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_42.webp",page:"https://www.happybeeps.net/item/toy/clone-trooper-blind-pack-exclusive-series-2-star-wars-fighter-pods-blind-bags-24798/"},
+"hb-65a5806d42":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T204714.294.webp",page:"https://www.happybeeps.net/item/toy/r-3po-series-4-star-wars-fighter-pods-blind-bags-24885/"},
+"hb-678ea690e3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_065346.png",page:"https://www.happybeeps.net/item/toy/general-leia-hologram-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25019/"},
+"hb-67950bfbd6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_071953.png",page:"https://www.happybeeps.net/item/toy/bossk-series-1-star-wars-fighter-pods-blind-bags-24708/"},
+"hb-67b8be55e5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_135520.png",page:"https://www.happybeeps.net/item/toy/darth-vader-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25075/"},
+"hb-67ff55adef":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T213448.429.webp",page:"https://www.happybeeps.net/item/toy/tc-14-series-2-star-wars-fighter-pods-blind-bags-24788/"},
+"hb-6aefe1e7bf":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_32.webp",page:"https://www.happybeeps.net/item/toy/chewbacca-blind-pack-exclusive-series-1-star-wars-fighter-pods-blind-bags-24764/"},
+"hb-6bed2cfd0a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T204507.850.webp",page:"https://www.happybeeps.net/item/toy/qui-gon-jinn-hologram-series-2-star-wars-fighter-pods-blind-bags-24774/"},
+"hb-6c66bd8a6b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222532.png",page:"https://www.happybeeps.net/item/toy/mace-windu-hologram-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25029/"},
+"hb-6e0b102e48":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_64.webp",page:"https://www.happybeeps.net/item/toy/han-solo-hoth-hoth-star-wars-fighter-pods-vehicle-16-pack-24744/"},
+"hb-6e30c655ce":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095309.png",page:"https://www.happybeeps.net/item/toy/bb-8-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25032/"},
+"hb-6ed759cc46":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133922.png",page:"https://www.happybeeps.net/item/toy/14-defense-cannon-star-wars-advent-calendar-2025-star-wars-fighter-pods-micro-force-advent-calendar-mf-25082/"},
+"hb-6f222f7d36":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_143216.png",page:"https://www.happybeeps.net/item/toy/baze-malbus-series-3-star-wars-fighter-pods-micro-force-blind-bags-24924/"},
+"hb-6f9a7a6f11":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_102829.png",page:"https://www.happybeeps.net/item/toy/rey-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25046/"},
+"hb-6fa05addb3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T210309.006.webp",page:"https://www.happybeeps.net/item/toy/sandtrooper-hologram-series-4-star-wars-fighter-pods-blind-bags-24865/"},
+"hb-708eba3e9d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133113.png",page:"https://www.happybeeps.net/item/toy/grogu-star-wars-advent-calendar-2025-star-wars-fighter-pods-micro-force-advent-calendar-mf-25087/"},
+"hb-714f582dbb":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_053448.png",page:"https://www.happybeeps.net/item/toy/jarek-yeager-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25052/"},
+"hb-71fad368df":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T214108.392.webp",page:"https://www.happybeeps.net/item/toy/x-wing-fighter-x-wing-vs-tie-fighter-star-wars-fighter-pods-vehicle-16-pack-24858/"},
+"hb-726a45c2e8":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_143458.png",page:"https://www.happybeeps.net/item/toy/bb-8-series-2-star-wars-fighter-pods-micro-force-blind-bags-24916/"},
+"hb-73e914852c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_100345.png",page:"https://www.happybeeps.net/item/toy/luke-skywalker-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25068/"},
+"hb-748cfc1d98":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_174321.png",page:"https://www.happybeeps.net/item/toy/x-wing-fighter-tie-silencer-vs-x-wing-fighter-star-wars-fighter-pods-micro-force-vehicle-24966/"},
+"hb-75245ba257":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_070512.png",page:"https://www.happybeeps.net/item/toy/jabba-the-hutt-series-1-star-wars-fighter-pods-blind-bags-24713/"},
+"hb-752879542d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_29_novFnjL.webp",page:"https://www.happybeeps.net/item/toy/captain-rex-hologram-series-3-star-wars-fighter-pods-blind-bags-24830/"},
+"hb-76d21bb99c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/star-wars-fighter-pods-pack-slave-i-002.webp"},
+"hb-76e7db8456":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_44.webp",page:"https://www.happybeeps.net/item/toy/clone-trooper-barc-speeder-bike-pirate-speeder-bike-star-wars-fighter-pods-vehicle-12-pack-24808/"},
+"hb-76fb620e68":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/micro-force-series-5.jpg"},
+"hb-770c8d4bfd":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T210917.206.webp",page:"https://www.happybeeps.net/item/toy/shadow-trooper-series-2-star-wars-fighter-pods-blind-bags-24793/"},
+"hb-789efb2ee5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T204420.648.webp",page:"https://www.happybeeps.net/item/toy/probe-droid-series-2-star-wars-fighter-pods-blind-bags-24777/"},
+"hb-7a47b825df":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_064511.png",page:"https://www.happybeeps.net/item/toy/yoda-hologram-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25002/"},
+"hb-7aa5bd1cd3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T205521.197.webp",page:"https://www.happybeeps.net/item/toy/r6-h5-series-4-star-wars-fighter-pods-blind-bags-24888/"},
+"hb-7ae7204602":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/3-TIE-Fighter_2__scaled_600.jpg",page:"https://www.happybeeps.net/item/toy/tie-fighter-x-wing-vs-tie-fighter-star-wars-fighter-pods-vehicle-16-pack-24859/"},
+"hb-7bd9918c9f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_070626.png",page:"https://www.happybeeps.net/item/toy/maz-kanata-hologram-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25006/"},
+"hb-7c4ae7686e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_170505.png",page:"https://www.happybeeps.net/item/toy/at-at-star-wars-fighter-pods-micro-force-vehicle-24969/"},
+"hb-7c98755995":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T205057.351.webp",page:"https://www.happybeeps.net/item/toy/r5-d4-series-4-star-wars-fighter-pods-blind-bags-24876/"},
+"hb-7d1101e6b5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_101708.png",page:"https://www.happybeeps.net/item/toy/yoda-hologram-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25036/"},
+"hb-7db3cf4df0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_68.webp",page:"https://www.happybeeps.net/item/toy/han-solo-skiff-escape-series-3-star-wars-fighter-pods-blind-bags-24834/"},
+"hb-7dbaaa1458":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_143758.png",page:"https://www.happybeeps.net/item/toy/bb-9e-series-3-star-wars-fighter-pods-micro-force-blind-bags-24925/"},
+"hb-7e190f71ad":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_63.webp",page:"https://www.happybeeps.net/item/toy/grand-moff-tarkin-hologram-series-3-star-wars-fighter-pods-blind-bags-24829/"},
+"hb-7e828b73c5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_201726.png"},
+"hb-7e89cd0f09":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_65.webp",page:"https://www.happybeeps.net/item/toy/han-solo-hoth-series-4-star-wars-fighter-pods-blind-bags-24870/"},
+"hb-809b7f07ca":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_80.webp",page:"https://www.happybeeps.net/item/toy/kit-fisto-republic-gunship-star-wars-fighter-pods-launcher-pack-24903/"},
+"hb-80face5253":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_13_9UzKqAk.webp",page:"https://www.happybeeps.net/item/toy/arf-trooper-series-2-star-wars-fighter-pods-blind-bags-24780/"},
+"hb-81cb8d0c69":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_092533_AXTJo1D.png",page:"https://www.happybeeps.net/item/toy/stormtrooper-series-1-star-wars-fighter-pods-blind-bags-24724/"},
+"hb-823fad56d3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_181534.png",page:"https://www.happybeeps.net/item/toy/rey-jakku-reys-speeder-star-wars-fighter-pods-micro-force-vehicle-24972/"},
+"hb-82d1d781b6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_221937.png",page:"https://www.happybeeps.net/item/toy/kit-fisto-hologram-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25028/"},
+"hb-854226195b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_16_1zipZqR.webp",page:"https://www.happybeeps.net/item/toy/at-at-pilot-series-2-star-wars-fighter-pods-blind-bags-24779/"},
+"hb-8562e95ff6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_221800.png",page:"https://www.happybeeps.net/item/toy/horn-company-trooper-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24754/"},
+"hb-85f383e318":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-14_221646.png",page:"https://www.happybeeps.net/item/toy/millennium-falcon-millennium-falcon-star-wars-fighter-pods-vehicle-8-pack-24738/"},
+"hb-866a687122":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_064714.png",page:"https://www.happybeeps.net/item/toy/bb-8-hologram-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25012/"},
+"hb-86ae2f9649":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_51.webp",page:"https://www.happybeeps.net/item/toy/count-dooku-blind-pack-exclusive-series-2-star-wars-fighter-pods-blind-bags-24797/"},
+"hb-87eed015cc":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_75.webp",page:"https://www.happybeeps.net/item/toy/jar-jar-binks-series-2-star-wars-fighter-pods-blind-bags-24775/"},
+"hb-883e3e2757":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T161918.054.webp",page:"https://www.happybeeps.net/item/toy/pirate-speeder-bike-barc-speeder-bike-pirate-speeder-bike-star-wars-fighter-pods-vehicle-12-pack-24815/"},
+"hb-8858a1c8c6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T211626.300.webp",page:"https://www.happybeeps.net/item/toy/shock-trooper-series-2-star-wars-fighter-pods-blind-bags-24795/"},
+"hb-88a185e83f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/915BBcHtadL._AC_SL1500_.jpg"},
+"hb-88d92c53ef":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_213344.png",page:"https://www.happybeeps.net/item/toy/darth-vader-series-1-star-wars-fighter-pods-blind-bags-24736/"},
+"hb-89b2187a14":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_102316.png"},
+"hb-8ae1c0f13b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T213014.552.webp",page:"https://www.happybeeps.net/item/toy/super-battle-droid-blind-pack-exclusive-series-3-star-wars-fighter-pods-blind-bags-24846/"},
+"hb-8b6a4321d9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/514PISc8qL._AC_SL1024__1.jpg"},
+"hb-8c9a9111e9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_092408.png",page:"https://www.happybeeps.net/item/toy/r2-d2-series-1-star-wars-fighter-pods-blind-bags-24719/"},
+"hb-8cf2a1117c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_90.webp",page:"https://www.happybeeps.net/item/toy/mace-windu-blind-pack-exclusive-series-2-star-wars-fighter-pods-blind-bags-24799/"},
+"hb-8d9c78691c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_163507.png",page:"https://www.happybeeps.net/item/toy/jyn-erso-series-2-star-wars-fighter-pods-micro-force-blind-bags-24920/"},
+"hb-8eb3273242":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_055215.png",page:"https://www.happybeeps.net/item/toy/bb-9e-hologram-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25045/"},
+"hb-8ec846879d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/9364c677da2647f4a78a3044fc2cac63lg.webp"},
+"hb-8f44f30f6f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_4_SYF42T8.webp",page:"https://www.happybeeps.net/item/toy/anakin-skywalker-jedi-starfighter-star-wars-fighter-pods-vehicle-8-pack-24733/"},
+"hb-8f9bf46ba2":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095003.png",page:"https://www.happybeeps.net/item/toy/elite-praetorian-guard-hologram-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25067/"},
+"hb-9000ed997d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_12_acIu3J3.webp",page:"https://www.happybeeps.net/item/toy/arc-trooper-captain-series-4-star-wars-fighter-pods-blind-bags-24878/"},
+"hb-90ae6a60bf":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_065444.png",page:"https://www.happybeeps.net/item/toy/stormtrooper-black-hologram-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25020/"},
+"hb-90b74625a0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-14_072635.png",page:"https://www.happybeeps.net/item/toy/sandtrooper-2-series-1-star-wars-fighter-pods-blind-bags-24737/"},
+"hb-9262722ce3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_111411.png",page:"https://www.happybeeps.net/item/toy/tie-fighter-pilot-millennium-falcon-vs-tie-fighter-star-wars-fighter-pods-micro-force-vehicle-24977/"},
+"hb-9407708da5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_064911.png",page:"https://www.happybeeps.net/item/toy/bucket-r1-j5-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25014/"},
+"hb-9422e0e241":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/fighterpodsdropship.webp"},
+"hb-9450399afa":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_223118.png",page:"https://www.happybeeps.net/item/toy/wedge-antilles-hologram-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25072/"},
+"hb-94daaab7cc":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_76.webp",page:"https://www.happybeeps.net/item/toy/jawa-blind-pack-exclusive-series-3-star-wars-fighter-pods-blind-bags-24850/"},
+"hb-96642dcd80":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_84.webp",page:"https://www.happybeeps.net/item/toy/luke-skywalker-millennium-falcon-star-wars-fighter-pods-vehicle-12-pack-24741/"},
+"hb-970641a83d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T235858.748.webp",page:"https://www.happybeeps.net/item/toy/slave-i-slave-i-star-wars-fighter-pods-vehicle-8-pack-24914/"},
+"hb-977bd6a29e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_222006.png",page:"https://www.happybeeps.net/item/toy/emperors-royal-guard-hologram-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25025/"},
+"hb-97f506a55f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_11_O0CUhgo.webp",page:"https://www.happybeeps.net/item/toy/anakin-skywalker-geonosis-arena-battle-star-wars-fighter-pods-battlepacks-24894/"},
+"hb-993b59c675":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/star-wars-fighter-pods-pack-hailfire-droid.webp"},
+"hb-99b0fad9ab":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_164819.png",page:"https://www.happybeeps.net/item/toy/poe-dameron-series-3-star-wars-fighter-pods-micro-force-blind-bags-24930/"},
+"hb-99f5da2167":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/star-wars-fighter-pods-pack-jedi-starfigther.webp"},
+"hb-9a2a07c0f6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133628.png",page:"https://www.happybeeps.net/item/toy/snowspeeder-star-wars-advent-calendar-2025-star-wars-fighter-pods-micro-force-advent-calendar-mf-25086/"},
+"hb-9a705c9d90":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l2400_KyHIRX1.jpg"},
+"hb-9b261c22d9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/81sVWWSPgRL._AC_SL1500_.jpg"},
+"hb-9b8387eb9c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_164113.png",page:"https://www.happybeeps.net/item/toy/magnaguard-series-5-star-wars-fighter-pods-micro-force-blind-bags-24948/"},
+"hb-9c44a653e4":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_15_OmhE8uT.webp",page:"https://www.happybeeps.net/item/toy/asajj-ventress-series-4-star-wars-fighter-pods-blind-bags-24877/"},
+"hb-9c883e869b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_215938_Wc9GYTn.png",page:"https://www.happybeeps.net/item/toy/clone-commander-lock-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24753/"},
+"hb-9d5bc52bbd":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_122435.png",page:"https://www.happybeeps.net/item/toy/geonosian-arf-trooper-yoda-star-wars-fighter-pods-special-edition-tin-24905/"},
+"hb-9dea4d85ac":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_065015.png",page:"https://www.happybeeps.net/item/toy/darth-maul-hologram-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25015/"},
+"hb-9ec543af6a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-10-28_125231.png",page:"https://www.happybeeps.net/item/toy/klaud-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25066/"},
+"hb-9f54442228":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_49.webp",page:"https://www.happybeeps.net/item/toy/commander-neyo-series-2-star-wars-fighter-pods-blind-bags-24781/"},
+"hb-9fcd4b38bf":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_054058.png",page:"https://www.happybeeps.net/item/toy/kylo-ren-hologram-series-4-star-wars-fighter-pods-micro-force-wow-surprise-pack-25064/"},
+"hb-a00c284bbc":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_150019.png",page:"https://www.happybeeps.net/item/toy/elite-praetorian-guard-series-5-star-wars-fighter-pods-micro-force-blind-bags-24944/"},
+"hb-a1bcc9fe80":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_142341.png"},
+"hb-a2db50a7ff":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_78.webp",page:"https://www.happybeeps.net/item/toy/ki-adi-mundi-series-4-star-wars-fighter-pods-blind-bags-24872/"},
+"hb-a30a9ea93b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_3_scAoYzP.webp",page:"https://www.happybeeps.net/item/toy/ahsoka-tano-series-3-star-wars-fighter-pods-blind-bags-24831/"},
+"hb-a7246700b4":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_102041.png",page:"https://www.happybeeps.net/item/toy/captain-phasma-hologram-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25056/"},
+"hb-a77534319a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_163218.png",page:"https://www.happybeeps.net/item/toy/han-solo-series-4-star-wars-fighter-pods-micro-force-blind-bags-24935/"},
+"hb-a7f4d181c8":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_181357.png",page:"https://www.happybeeps.net/item/toy/rey-jedi-training-series-6-star-wars-fighter-pods-micro-force-blind-bags-24960/"},
+"hb-a8b185ace5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_214408.png",page:"https://www.happybeeps.net/item/toy/kit-fisto-series-1-star-wars-fighter-pods-blind-bags-24720/"},
+"hb-a97f7b3d6c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_10_5e5WuYg.webp",page:"https://www.happybeeps.net/item/toy/darth-vader-hologram-series-4-star-wars-fighter-pods-blind-bags-24862/"},
+"hb-a984552f29":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_164040.png",page:"https://www.happybeeps.net/item/toy/luke-skywalker-jedi-exile-series-3-star-wars-fighter-pods-micro-force-blind-bags-24929/"},
+"hb-a9adc1f43c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133319.png",page:"https://www.happybeeps.net/item/toy/the-mandalorian-star-wars-advent-calendar-2025-star-wars-fighter-pods-micro-force-advent-calendar-mf-25088/"},
+"hb-aa907a5f18":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_070645.png",page:"https://www.happybeeps.net/item/toy/clone-pilot-series-1-star-wars-fighter-pods-blind-bags-24716/"},
+"hb-ab1b775494":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_201631.png"},
+"hb-abe7f92a56":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_37.webp",page:"https://www.happybeeps.net/item/toy/clone-pilot-1-republic-drop-ship-star-wars-fighter-pods-vehicle-12-pack-24809/"},
+"hb-acbbcd3891":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_110114.png",page:"https://www.happybeeps.net/item/toy/porg-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25011/"},
+"hb-adf14c7bd2":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_31.webp",page:"https://www.happybeeps.net/item/toy/carnor-jax-series-4-star-wars-fighter-pods-blind-bags-24882/"},
+"hb-aeec67e958":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_181323.png",page:"https://www.happybeeps.net/item/toy/porg-series-6-star-wars-fighter-pods-micro-force-blind-bags-24959/"},
+"hb-af0e7c78f3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_220949.png",page:"https://www.happybeeps.net/item/toy/clone-commander-wolffe-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24755/"},
+"hb-b2e9769ac3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_164526.png",page:"https://www.happybeeps.net/item/toy/mimban-stormtrooper-series-4-star-wars-fighter-pods-micro-force-blind-bags-24940/"},
+"hb-b2f82b4144":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_88.webp",page:"https://www.happybeeps.net/item/toy/luke-skywalker-x-wing-vs-tie-fighter-star-wars-fighter-pods-vehicle-16-pack-24854/"},
+"hb-b362950f85":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_174702.png",page:"https://www.happybeeps.net/item/toy/l3-37-series-6-star-wars-fighter-pods-micro-force-blind-bags-24957/"},
+"hb-b3983c71c7":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_092739.png",page:"https://www.happybeeps.net/item/toy/clone-commander-cody-series-1-star-wars-fighter-pods-blind-bags-24722/"},
+"hb-b3e5bb9e66":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_165007.png",page:"https://www.happybeeps.net/item/toy/qira-vandor-series-4-star-wars-fighter-pods-micro-force-blind-bags-24939/"},
+"hb-b4587e3344":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_165059.png",page:"https://www.happybeeps.net/item/toy/r2-d2-hologram-series-5-star-wars-fighter-pods-micro-force-blind-bags-24950/"},
+"hb-b48ff49f3d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_102021.png",page:"https://www.happybeeps.net/item/toy/elite-praetorian-guard-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25053/"},
+"hb-b54c5d9dae":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_98.webp",page:"https://www.happybeeps.net/item/toy/obi-wan-kenobi-blind-pack-exclusive-series-2-star-wars-fighter-pods-blind-bags-24801/"},
+"hb-b5613ba3bd":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_163716.png",page:"https://www.happybeeps.net/item/toy/k-2so-series-4-star-wars-fighter-pods-micro-force-blind-bags-24936/"},
+"hb-b5cc34b232":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_065230.png",page:"https://www.happybeeps.net/item/toy/luke-skywalker-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25017/"},
+"hb-b6191e7bf8":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_89.webp",page:"https://www.happybeeps.net/item/toy/mace-windu-republic-gunship-star-wars-fighter-pods-launcher-pack-24902/"},
+"hb-b941888029":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T205020.177.webp",page:"https://www.happybeeps.net/item/toy/r4-p17-series-2-star-wars-fighter-pods-blind-bags-24787/"},
+"hb-b9a53e838c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_145414.png",page:"https://www.happybeeps.net/item/toy/captain-cassian-andor-series-4-star-wars-fighter-pods-micro-force-blind-bags-24933/"},
+"hb-ba0bd56175":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_143839.png",page:"https://www.happybeeps.net/item/toy/captain-phasma-series-2-star-wars-fighter-pods-micro-force-blind-bags-24917/"},
+"hb-ba498dd9be":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_100720.png",page:"https://www.happybeeps.net/item/toy/first-order-flametrooper-hologram-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25071/"},
+"hb-bba0c7044c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_102526.png"},
+"hb-bbed87f4a9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_170927.png",page:"https://www.happybeeps.net/item/toy/first-order-flametrooper-series-6-star-wars-fighter-pods-micro-force-blind-bags-24955/"},
+"hb-bca0b37940":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T204329.419.webp",page:"https://www.happybeeps.net/item/toy/princess-leia-boushh-series-3-star-wars-fighter-pods-blind-bags-24836/"},
+"hb-bd360623ac":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_065103.png",page:"https://www.happybeeps.net/item/toy/kragan-gorr-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25016/"},
+"hb-bdf817a454":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/81ILTAOSYkL._AC_SX679__1.jpg"},
+"hb-be4a5bed07":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_181142.png",page:"https://www.happybeeps.net/item/toy/luke-skywalker-snowspeeder-star-wars-fighter-pods-micro-force-vehicle-24974/"},
+"hb-beb008e98c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_59.webp",page:"https://www.happybeeps.net/item/toy/galactic-marine-clone-trooper-series-4-star-wars-fighter-pods-blind-bags-24881/"},
+"hb-bf3c2d8647":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_53.webp",page:"https://www.happybeeps.net/item/toy/darth-maul-cybernetic-legs-series-3-star-wars-fighter-pods-blind-bags-24837/"},
+"hb-c08ca4ac7c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_102411.png"},
+"hb-c14aaa9727":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_070710.png",page:"https://www.happybeeps.net/item/toy/sandtrooper-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25005/"},
+"hb-c320bd71b8":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_100644.png",page:"https://www.happybeeps.net/item/toy/rose-resistance-tech-hologram-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25070/"},
+"hb-c35cdee532":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T204918.980.webp",page:"https://www.happybeeps.net/item/toy/r3-s6-series-3-star-wars-fighter-pods-blind-bags-24842/"},
+"hb-c365d572d1":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_62.webp",page:"https://www.happybeeps.net/item/toy/geonosian-geonosian-starfighter-star-wars-fighter-pods-vehicle-8-pack-24899/"},
+"hb-c3819c00f0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_112022.png"},
+"hb-c44acac5f6":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_165650.png",page:"https://www.happybeeps.net/item/toy/first-order-tie-fighter-pilot-series-2-star-wars-fighter-pods-micro-force-blind-bags-24923/"},
+"hb-c4c1abacda":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_93.webp",page:"https://www.happybeeps.net/item/toy/magnaguard-series-3-star-wars-fighter-pods-blind-bags-24840/"},
+"hb-c578fb3e5a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T235742.597.webp",page:"https://www.happybeeps.net/item/toy/greedo-series-4-star-wars-fighter-pods-blind-bags-24913/"},
+"hb-c5f5801b49":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T215035.220.webp",page:"https://www.happybeeps.net/item/toy/x-wing-fighter-x-wing-fighter-star-wars-fighter-pods-vehicle-8-pack-24812/"},
+"hb-c62fb754d9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_27_ydmHVZb.webp",page:"https://www.happybeeps.net/item/toy/cad-bane-hologram-series-3-star-wars-fighter-pods-blind-bags-24821/"},
+"hb-c6cbd5d331":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-16_122416.png",page:"https://www.happybeeps.net/item/toy/kashyyyk-elite-trooper-yoda-star-wars-fighter-pods-special-edition-tin-24904/"},
+"hb-c7dabd3627":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133455.png",page:"https://www.happybeeps.net/item/toy/millennium-falcon-star-wars-advent-calendar-2025-star-wars-fighter-pods-micro-force-advent-calendar-mf-25085/"},
+"hb-c85454232b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_79.webp",page:"https://www.happybeeps.net/item/toy/kit-fisto-hologram-series-2-star-wars-fighter-pods-blind-bags-24773/"},
+"hb-c8b0793116":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_66.webp",page:"https://www.happybeeps.net/item/toy/han-solo-in-carbonite-series-4-star-wars-fighter-pods-blind-bags-24884/"},
+"hb-c8ed75ee0a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_205448.png",page:"https://www.happybeeps.net/item/toy/jedi-starfighter-jedi-starfighter-star-wars-fighter-pods-vehicle-8-pack-24740/"},
+"hb-c94647169a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_40.webp",page:"https://www.happybeeps.net/item/toy/clone-trooper-series-1-star-wars-fighter-pods-blind-bags-24717/"},
+"hb-cb56af0345":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_214929.png",page:"https://www.happybeeps.net/item/toy/jango-fett-two-guns-series-1-star-wars-fighter-pods-blind-bags-24759/"},
+"hb-cca8e9530a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T214840.039.webp",page:"https://www.happybeeps.net/item/toy/tusken-raider-blind-pack-exclusive-series-2-star-wars-fighter-pods-blind-bags-24800/"},
+"hb-cd5a058951":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T162009.754.webp",page:"https://www.happybeeps.net/item/toy/plo-koon-blind-pack-exclusive-series-4-star-wars-fighter-pods-blind-bags-24910/"},
+"hb-cd858f74f9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_150241.png",page:"https://www.happybeeps.net/item/toy/finn-series-2-star-wars-fighter-pods-micro-force-blind-bags-24919/"},
+"hb-ce8bf47b85":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_52.webp",page:"https://www.happybeeps.net/item/toy/count-dooku-hologram-series-3-star-wars-fighter-pods-blind-bags-24820/"},
+"hb-cea375b351":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_21_E2417cV.webp",page:"https://www.happybeeps.net/item/toy/boba-fett-series-2-star-wars-fighter-pods-blind-bags-24794/"},
+"hb-cfd3df4773":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_57.webp",page:"https://www.happybeeps.net/item/toy/destroyer-droid-hailfire-droid-star-wars-fighter-pods-launcher-pack-24900/"},
+"hb-d198f3b196":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/91yGOzUy8PL._AC_SL1500_.jpg"},
+"hb-d199c63966":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095336.png",page:"https://www.happybeeps.net/item/toy/r2-d2-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25038/"},
+"hb-d1a7a55e81":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_61.webp",page:"https://www.happybeeps.net/item/toy/general-veers-series-3-star-wars-fighter-pods-blind-bags-24835/"},
+"hb-d1af4800b2":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_dkfMPFc.webp",page:"https://www.happybeeps.net/item/toy/aayla-secura-series-1-star-wars-fighter-pods-blind-bags-24725/"},
+"hb-d1c9c6f228":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_092153.png",page:"https://www.happybeeps.net/item/toy/tie-fighter-pilot-series-1-star-wars-fighter-pods-blind-bags-24728/"},
+"hb-d204ccb86f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_50.webp",page:"https://www.happybeeps.net/item/toy/clone-commander-gree-series-3-star-wars-fighter-pods-blind-bags-24844/"},
+"hb-d224c2b0bb":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_71.webp",page:"https://www.happybeeps.net/item/toy/han-solo-stormtrooper-disguise-series-4-star-wars-fighter-pods-blind-bags-24886/"},
+"hb-d25fa1fb89":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_85.webp",page:"https://www.happybeeps.net/item/toy/luke-skywalker-endor-blind-pack-exclusive-series-3-star-wars-fighter-pods-blind-bags-24847/"},
+"hb-d3089bd988":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_94.webp",page:"https://www.happybeeps.net/item/toy/naboo-fighter-naboo-starfighter-star-wars-fighter-pods-vehicle-8-pack-24857/"},
+"hb-d37d62763a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_41.webp",page:"https://www.happybeeps.net/item/toy/clone-trooper-blind-pack-exclusive-series-1-star-wars-fighter-pods-blind-bags-24762/"},
+"hb-d3cbcb1dcb":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/7b01a2a0104c48f39f383567b8807e22lg_2iMz1U7.webp"},
+"hb-d4912b4322":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_72.webp",page:"https://www.happybeeps.net/item/toy/imperial-shuttle-imperial-shuttle-star-wars-fighter-pods-vehicle-8-pack-24811/"},
+"hb-d5f8a55e83":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_163857.png",page:"https://www.happybeeps.net/item/toy/lando-calrissian-series-4-star-wars-fighter-pods-micro-force-blind-bags-24937/"},
+"hb-d6a7cb4d41":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_223636.png",page:"https://www.happybeeps.net/item/toy/chewbacca-hologram-series-2-star-wars-fighter-pods-micro-force-wow-surprise-pack-25054/"},
+"hb-da89cdd83a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_072025.png",page:"https://www.happybeeps.net/item/toy/yoda-hoth-star-wars-fighter-pods-vehicle-16-pack-24746/"},
+"hb-dac2fe3c9e":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133549.png",page:"https://www.happybeeps.net/item/toy/mandalorian-n-1-fighter-star-wars-advent-calendar-2025-star-wars-fighter-pods-micro-force-advent-calendar-mf-25084/"},
+"hb-db82e41985":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_18_1K0hbOA.webp",page:"https://www.happybeeps.net/item/toy/barc-speeder-bike-barc-speeder-bike-pirate-speeder-bike-star-wars-fighter-pods-vehicle-12-pack-24813/"},
+"hb-dc42ec53e0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/51dEgdLfzyL._UF10001000_QL80_.jpg"},
+"hb-dc4abfa38c":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/star-wars-fighter-pods-pack-x-wing-fighter.webp"},
+"hb-dd1a99e552":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_092233.png",page:"https://www.happybeeps.net/item/toy/luke-skywalker-jedi-series-1-star-wars-fighter-pods-blind-bags-24735/"},
+"hb-dd8621d208":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_221053.png",page:"https://www.happybeeps.net/item/toy/emperor-palpatine-series-1-star-wars-fighter-pods-blind-bags-24718/"},
+"hb-dd9d4fa05f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095314.png",page:"https://www.happybeeps.net/item/toy/wicket-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25033/"},
+"hb-de1f5a13b4":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T214618.737.webp",page:"https://www.happybeeps.net/item/toy/tie-pilot-2-x-wing-vs-tie-fighter-star-wars-fighter-pods-vehicle-16-pack-24856/"},
+"hb-de3f31758d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_095413.png",page:"https://www.happybeeps.net/item/toy/kylo-ren-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25044/"},
+"hb-de4ffe7695":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_87.webp",page:"https://www.happybeeps.net/item/toy/luke-skywalker-x-wing-fighter-star-wars-fighter-pods-vehicle-8-pack-24805/"},
+"hb-defcbcb9f2":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_54.webp",page:"https://www.happybeeps.net/item/toy/darth-maul-cybernetic-legs-series-4-star-wars-fighter-pods-blind-bags-24873/"},
+"hb-df03591800":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_215717.png",page:"https://www.happybeeps.net/item/toy/imperial-guard-series-1-star-wars-fighter-pods-blind-bags-24723/"},
+"hb-df6f2d66de":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T214610.938.webp",page:"https://www.happybeeps.net/item/toy/tie-pilot-1-x-wing-vs-tie-fighter-star-wars-fighter-pods-vehicle-16-pack-24853/"},
+"hb-e017200641":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_213439.png",page:"https://www.happybeeps.net/item/toy/sandtrooper-1-series-1-star-wars-fighter-pods-blind-bags-24705/"},
+"hb-e0f3f5b727":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_071907.png",page:"https://www.happybeeps.net/item/toy/snowtrooper-hoth-star-wars-fighter-pods-vehicle-16-pack-24745/"},
+"hb-e32b38cb2f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_224729.png",page:"https://www.happybeeps.net/item/toy/k-2so-hologram-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25047/"},
+"hb-e3cbc28863":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_100.webp",page:"https://www.happybeeps.net/item/toy/emperor-palpatine-hologram-series-2-star-wars-fighter-pods-blind-bags-24772/"},
+"hb-e3ea9a1db1":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_171335.png",page:"https://www.happybeeps.net/item/toy/millennium-falcon-millennium-falcon-vs-tie-fighter-star-wars-fighter-pods-micro-force-vehicle-24962/"},
+"hb-e4b705c0e9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_221549.png",page:"https://www.happybeeps.net/item/toy/first-order-tie-pilot-black-hologram-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25031/"},
+"hb-e4dcef07dc":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l500_4_79KvwA8.webp",page:"https://www.happybeeps.net/item/toy/yoda-series-2-star-wars-fighter-pods-blind-bags-24782/"},
+"hb-e5761af8a4":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_28_Abki3I3.webp",page:"https://www.happybeeps.net/item/toy/captain-rex-hologram-series-4-star-wars-fighter-pods-blind-bags-24867/"},
+"hb-e57a4460b0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_17_Qaf4JFp.webp",page:"https://www.happybeeps.net/item/toy/aurra-sing-series-3-star-wars-fighter-pods-blind-bags-24833/"},
+"hb-e5adc26398":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/71int4BnnpL._AC_SL1000_.jpg"},
+"hb-e6128e8f5f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_215801.png",page:"https://www.happybeeps.net/item/toy/clone-pilot-warthog-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24751/"},
+"hb-e6948787a1":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_26_kF5I488.webp",page:"https://www.happybeeps.net/item/toy/cad-bane-barc-speeder-bike-pirate-speeder-bike-star-wars-fighter-pods-vehicle-12-pack-24807/"},
+"hb-e6fb4898cb":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_145840.png",page:"https://www.happybeeps.net/item/toy/commander-cody-series-3-star-wars-fighter-pods-micro-force-blind-bags-24927/"},
+"hb-e7180db5e9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_070159.png",page:"https://www.happybeeps.net/item/toy/chewbacca-millennium-falcon-star-wars-fighter-pods-vehicle-8-pack-24727/"},
+"hb-e8130d7185":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_071644.png",page:"https://www.happybeeps.net/item/toy/at-at-hoth-star-wars-fighter-pods-vehicle-16-pack-24747/"},
+"hb-e817249c23":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/swe1e8microforcepk.webp"},
+"hb-e8b336f652":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T220303.159.webp",page:"https://www.happybeeps.net/item/toy/yoda-battle-on-geonosis-star-wars-fighter-pods-battlepacks-24908/"},
+"hb-e8bba61f3b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_38.webp",page:"https://www.happybeeps.net/item/toy/clone-trooper-sergeant-series-3-star-wars-fighter-pods-blind-bags-24845/"},
+"hb-ea4ab1293f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_25_Xi63mSu.webp",page:"https://www.happybeeps.net/item/toy/cad-bane-series-2-star-wars-fighter-pods-blind-bags-24778/"},
+"hb-ea7b435210":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_181559.png",page:"https://www.happybeeps.net/item/toy/reys-speeder-star-wars-fighter-pods-micro-force-vehicle-24971/"},
+"hb-ebaf2942da":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_4KTp3s9.webp",page:"https://www.happybeeps.net/item/toy/at-at-commander-black-hologram-star-wars-advent-calendar-2019-star-wars-fighter-pods-micro-force-advent-calendar-mf-25037/"},
+"hb-ebd09486fa":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_81.webp",page:"https://www.happybeeps.net/item/toy/lando-calrissian-hologram-series-4-star-wars-fighter-pods-blind-bags-24869/"},
+"hb-ed3382937a":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_070351.png",page:"https://www.happybeeps.net/item/toy/snowtrooper-2-series-1-star-wars-fighter-pods-blind-bags-24767/"},
+"hb-ed93315aa1":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T220956.763.webp",page:"https://www.happybeeps.net/item/toy/yoda-series-4-star-wars-fighter-pods-blind-bags-24879/"},
+"hb-ee084f3ef9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_065307.png",page:"https://www.happybeeps.net/item/toy/maganaguard-hologram-series-1-star-wars-fighter-pods-micro-force-wow-surprise-pack-25018/"},
+"hb-ee0c96d4af":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_163624.png",page:"https://www.happybeeps.net/item/toy/kylo-ren-series-5-star-wars-fighter-pods-micro-force-blind-bags-24947/"},
+"hb-f1211be517":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_143537.png",page:"https://www.happybeeps.net/item/toy/bb-8-series-5-star-wars-fighter-pods-micro-force-blind-bags-24941/"},
+"hb-f128c2b6c5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_83.webp",page:"https://www.happybeeps.net/item/toy/luke-skywalker-series-2-star-wars-fighter-pods-blind-bags-24783/"},
+"hb-f29a268e32":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_072157.png",page:"https://www.happybeeps.net/item/toy/lando-calrissian-series-1-star-wars-fighter-pods-blind-bags-24721/"},
+"hb-f2c606a5d5":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_97.webp",page:"https://www.happybeeps.net/item/toy/obi-wan-kenobi-hologram-series-4-star-wars-fighter-pods-blind-bags-24860/"},
+"hb-f34a30d2a9":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_171409.png",page:"https://www.happybeeps.net/item/toy/tie-fighter-millennium-falcon-vs-tie-fighter-star-wars-fighter-pods-micro-force-vehicle-24963/"},
+"hb-f4bb577b1f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_070825.png",page:"https://www.happybeeps.net/item/toy/luke-skywalker-hologram-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25007/"},
+"hb-f4c1e75679":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_164903.png",page:"https://www.happybeeps.net/item/toy/resistance-tech-rose-series-3-star-wars-fighter-pods-micro-force-blind-bags-24931/"},
+"hb-f6c365e816":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-24_133910.png",page:"https://www.happybeeps.net/item/toy/wampa-star-wars-advent-calendar-2025-star-wars-fighter-pods-micro-force-advent-calendar-mf-25081/"},
+"hb-f98415c0bb":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_092105.png",page:"https://www.happybeeps.net/item/toy/stormtrooper-blind-pack-exclusive-series-1-star-wars-fighter-pods-blind-bags-24765/"},
+"hb-f9945e4517":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-21_070854.png",page:"https://www.happybeeps.net/item/toy/c-3po-star-wars-advent-calendar-2018-star-wars-fighter-pods-micro-force-advent-calendar-mf-25008/"},
+"hb-f9c0bfc83f":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/star-wars-fighter-pods-pack-super-battle-set-002.webp"},
+"hb-facc959161":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_-_2025-08-16T221233.654.webp",page:"https://www.happybeeps.net/item/toy/zam-wessel-series-4-star-wars-fighter-pods-blind-bags-24875/"},
+"hb-fafc105fac":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-17_163253.png",page:"https://www.happybeeps.net/item/toy/han-solo-series-5-star-wars-fighter-pods-micro-force-blind-bags-24946/"},
+"hb-fb8686cc2b":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-12_041443.png",page:"https://www.happybeeps.net/item/toy/clone-commander-boost-darth-maul-star-wars-fighter-pods-special-edition-tin-target-exclusive-24757/"},
+"hb-fcd0b13fce":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_86.webp",page:"https://www.happybeeps.net/item/toy/luke-skywalker-stormtrooper-disguise-series-4-star-wars-fighter-pods-blind-bags-24887/"},
+"hb-fd4933f6b0":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-11_214229.png",page:"https://www.happybeeps.net/item/toy/captain-rex-jedi-starfighter-star-wars-fighter-pods-vehicle-8-pack-24734/"},
+"hb-fd7e2b9675":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_23_E765AW2.webp",page:"https://www.happybeeps.net/item/toy/boba-fett-blind-pack-exclusive-series-1-star-wars-fighter-pods-blind-bags-24761/"},
+"hb-fe4b746f3d":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/Screenshot_2025-08-23_221602.png",page:"https://www.happybeeps.net/item/toy/first-order-executioner-series-3-star-wars-fighter-pods-micro-force-wow-surprise-pack-25026/"},
+"hb-feb6ab98c3":{by:"HappyBeeps",url:"https://happybeeps-production.s3.amazonaws.com/toy_merch_images/s-l1600_9_o7TY3MN.webp",page:"https://www.happybeeps.net/item/toy/darth-vader-hoth-star-wars-fighter-pods-vehicle-16-pack-24743/"},
+"x-blackpod":{by:"Toyark",url:"https://www.toyark.com/wp-content/uploads/2012/02/STAR-WARS-Fighter-Pods-Multi-Pack-Series-1-38631_1329052611.jpg",page:"https://www.toyark.com/?p=5361"},
+"x-cadblack":{by:"Galactic Hunter",url:"http://web.archive.org/web/20150921165045/http://www.galactichunter.com/image_bank/misc/fpv-cadbane.jpg",page:"http://www.galactichunter.com/GH/story/star-wars-fighter-pods-cad-bane-variation-found"},
+"x-chewie126":{by:"Toyark",url:"https://www.toyark.com/wp-content/uploads/2012/02/STAR-WARS-Fighter-Pods-Multi-Pack-Series-1-38631_1329052611.jpg",page:"https://www.toyark.com/?p=5361"},
+"x-clear":{by:"Toyark",url:"https://www.toyark.com/wp-content/uploads/2012/02/STAR-WARS-Fighter-Pods-Blind-Bag-38891_1329052611.jpg",page:"https://www.toyark.com/?p=5361"},
+"x-fil229":{by:"Rebelscum, official booklet",url:"https://www.rebelscum.com/2012/fighterpodswave2-2.jpg",page:"https://www.rebelscum.com/story/front/Fighter_Pods_Wave_2_Showing_Up_146153.asp"},
+"x-han217":{by:"Rebelscum, official booklet",url:"https://www.rebelscum.com/2012/fighterpodswave2-1.jpg",page:"https://www.rebelscum.com/story/front/Fighter_Pods_Wave_2_Showing_Up_146153.asp"},
+"x-hanhoth25":{by:"ToyWiz, Hasbro product photo",url:"https://cdn11.bigcommerce.com/s-0kvv9/images/stencil/1280x1280/products/549067/833029/starwarsadventcalendar2025__41260.1753207745.jpg",page:"https://toywiz.com/star-wars-2025-holiday-advent-calendar-1-inch-advent-calendar-24-pieces/"},
+"x-snow115":{by:"Toyark",url:"https://www.toyark.com/wp-content/uploads/2012/02/STAR-WARS-Fighter-Pods-Class-1-38488-A_1329052611.jpg",page:"https://www.toyark.com/?p=5361"},
+"x-yodapod":{by:"Galactic Hunter",url:"http://www.galactichunter.com/GH/sites/default/files/wysiwyg_imageupload/8/IMG_7901.JPG",page:"http://www.galactichunter.com/gh/story/video-review-target-exclusive-special-edition-yoda-tin-fighter-pods-set"}};

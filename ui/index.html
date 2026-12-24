@@ -1,28 +1,8 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Pod Tracker</title><style>
-:root{--bg:#101820;--panel:#1a2530;--line:#2c3b49;--text:#f3f1ea;--dim:#a3b0bb;--gold:#ffc53d;--have:#4fd08b}
-*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px "Segoe UI",sans-serif;color-scheme:dark}
-button,input,select,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}button{cursor:pointer}button:hover{border-color:var(--gold)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.hide{display:none!important}
-header{display:flex;align-items:center;gap:24px;padding:14px 26px;border-bottom:1px solid var(--line)}header h1{font:700 22px "Bahnschrift","Segoe UI",sans-serif;margin:0}
-nav{display:flex;gap:4px;background:var(--panel);border-radius:10px;padding:4px}nav button{border:0;background:none;padding:9px 18px;font-weight:600}nav .on{background:var(--gold);color:#1b1400}
-#q{margin-left:auto;width:260px}.tools{display:flex;gap:8px}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 26px 0;align-items:center}#tabs button{border-radius:99px;background:none}#tabs button.on{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}#tabs small{opacity:.7;margin-left:5px}#tabs select{margin-left:auto}
-main{flex:1;overflow:auto;padding:4px 26px 40px}
-.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 28px;align-items:center;background:var(--panel);border-radius:14px;padding:20px 24px;margin-top:16px}.sum strong{font:700 46px/1 "Bahnschrift","Segoe UI",sans-serif;color:var(--have)}.sum .bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;grid-row:span 2}.sum label{color:var(--dim)}
-progress{display:block;width:100%;height:7px;margin-top:6px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:var(--line)}progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--have)}
-h2{font:700 24px "Bahnschrift","Segoe UI",sans-serif;margin:30px 0 0}h3{display:flex;gap:12px;align-items:baseline;font-size:16px;margin:20px 0 10px}h3 small{color:var(--dim);font-weight:400}.note{color:var(--gold);margin:-4px 0 10px;max-width:80ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
-.card{position:relative;background:var(--panel);border:2px solid transparent;border-radius:14px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:168px 240px}.card:hover{border-color:var(--line)}.card.have{border-color:var(--have)}
-.open{display:block;width:100%;border:0;border-radius:0;padding:0;background:none;text-align:left}.pic{aspect-ratio:1;background:#fff;display:flex;align-items:center;justify-content:center;position:relative}.pic img{width:100%;height:100%;object-fit:contain}
-.pic.none{background:#223040;color:var(--dim);font-size:13px}.pic.none img{display:none}.pic.none:after{content:"No photo yet"}.tag{position:absolute;left:8px;bottom:8px;background:#101820d9;color:#fff;border-radius:5px;padding:2px 7px;font-size:12px}
-.cap{padding:10px 12px 13px;min-height:72px}.cap b{display:block;font-size:15px}.cap span{color:var(--dim);font-size:13px}
-.tick{position:absolute;top:8px;right:8px;width:38px;height:38px;padding:0;border-radius:50%;background:#101820d9;border:2px solid #fff;color:transparent;font-size:19px;line-height:1}.tick:hover{color:#fff}.have .tick{background:var(--have);color:#06301b;border-color:var(--have)}
-.star{position:absolute;top:8px;left:8px;background:var(--gold);color:#1b1400;border-radius:5px;padding:2px 7px;font-size:12px;font-weight:600}
-.empty{text-align:center;padding:70px 20px;color:var(--dim);font-size:16px}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:0;width:min(720px,92vw)}dialog::backdrop{background:#060a0ecc}.d{display:grid;grid-template-columns:300px 1fr}.d .pic{height:100%;min-height:300px;aspect-ratio:auto}.d .pic img{position:absolute;inset:0}.side{padding:24px;display:flex;flex-direction:column;gap:12px}.side h2{margin:0}.side p{margin:0;color:var(--dim)}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.r input[type=number]{width:80px}.want.on{background:var(--gold);color:#1b1400}
-#msg{position:fixed;bottom:18px;right:22px;background:var(--text);color:var(--bg);padding:11px 16px;border-radius:8px;z-index:9}
-</style></head><body>
-<header><h1>Pod Tracker</h1><nav><button data-v="mine">My Collection</button><button data-v="all" class="on">Everything</button></nav><input id="q" type="search" placeholder="Search name, pack or number" aria-label="Search"><div class="tools"><button id="add">Add item</button><button id="csv">Export</button><button id="bak">Backups</button></div></header>
-<div id="tabs"></div><main id="main"></main>
-<dialog id="dlg" aria-labelledby="dn"></dialog><input type="file" id="file" accept="image/*" class="hide"><div id="msg" class="hide" role="status"></div>
-<script src="data.js"></script><script src="photos.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Pod Tracker</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://podphotos.example blob: data:; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="style.css"></head><body>
+<aside id="side"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5 26.8 9.75v12.5L16 28.5 5.2 22.25V9.75Z"/><path d="M5.2 16h21.6M16 3.5v7M16 21.5v7"/><circle cx="16" cy="16" r="5.4"/></svg><span>Pod Tracker</span></div><nav id="nav" aria-label="Views"></nav></aside>
+<section id="page"><header id="bar"></header><main id="main" tabindex="-1"></main></section>
+<dialog id="dlg" aria-labelledby="dn"></dialog><dialog id="zoom" aria-label="Enlarged photo"></dialog>
+<input type="file" id="file" accept="image/*" hidden><div id="msg" role="status" aria-live="polite"></div>
+<script src="data.js"></script><script src="app.js"></script></body></html>
